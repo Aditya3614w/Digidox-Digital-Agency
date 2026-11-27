@@ -1,11 +1,10 @@
 // Digidox site runtime. Bundled to /assets/dx/dx.js with esbuild (see assets/dx/src/README.md).
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 import { initHeroScene } from './scene.js';
 
-gsap.registerPlugin(ScrollTrigger, SplitText);
+gsap.registerPlugin(ScrollTrigger);
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, r = document) => r.querySelector(s);
@@ -90,73 +89,6 @@ if (heroCanvas) {
     });
   }
 }
-
-/* ---------- hero load sequence (the one orchestrated entrance) ---------- */
-if (!reduced) {
-  const lines = $$('.hero [data-line]');
-  if (lines.length) {
-    gsap.from(lines, { yPercent: 110, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: 0.08, delay: 0.1 });
-    gsap.from('.hero [data-after]', { clipPath: 'inset(0 0 100% 0)', y: 28, duration: 1.1, ease: 'expo.out', delay: 0.5, stagger: 0.08, clearProps: 'clipPath' });
-  }
-}
-
-/* ---------- section headings: letters flip up in 3D, tied to scroll ---------- */
-if (!reduced) {
-  document.fonts.ready.then(() => {
-    $$('[data-split]').forEach((h) => {
-      const split = SplitText.create(h, { type: 'words,chars' });
-      h.style.perspective = '900px';
-      gsap.fromTo(split.chars,
-        { rotationX: -95, yPercent: 60, z: -60, transformOrigin: '50% 100% -30px' },
-        { rotationX: 0, yPercent: 0, z: 0, ease: 'power3.out', stagger: 0.018,
-          scrollTrigger: { trigger: h, start: 'top 92%', end: 'top 58%', scrub: 0.7 } });
-    });
-    ScrollTrigger.refresh();
-  });
-}
-
-/* ---------- hero lines drift apart as you leave ---------- */
-if (!reduced) {
-  $$('.hero h1 .ln').forEach((ln, i) => {
-    gsap.to(ln, { xPercent: (i % 2 ? 1 : -1) * (6 + i * 3), ease: 'none',
-      scrollTrigger: { trigger: ln.closest('section'), start: 'top top', end: 'bottom top', scrub: true } });
-  });
-}
-
-/* ---------- counters roll like an odometer ---------- */
-$$('[data-count]').forEach((el) => {
-  const target = el.dataset.count;
-  if (reduced) { el.textContent = target; return; }
-  el.textContent = '';
-  el.classList.add('odo');
-  el.setAttribute('aria-label', target);
-  const cols = [...target].map((ch, i) => {
-    const col = document.createElement('span');
-    col.className = 'odo-col';
-    col.setAttribute('aria-hidden', 'true');
-    const strip = document.createElement('span');
-    strip.className = 'odo-strip';
-    // Two full turns of 0–9, then the target digit.
-    strip.innerHTML = [...'01234567890123456789', ch].map((d) => `<span>${d}</span>`).join('');
-    col.appendChild(strip);
-    el.appendChild(col);
-    // Size each column to its final digit so "150" doesn't read as "1 50".
-    const probe = document.createElement('span');
-    probe.textContent = ch;
-    probe.style.cssText = 'position:absolute;visibility:hidden';
-    el.appendChild(probe);
-    col.style.width = probe.getBoundingClientRect().width + 'px';
-    probe.remove();
-    return strip;
-  });
-  gsap.set(cols, { yPercent: 0 });
-  ScrollTrigger.create({
-    trigger: el, start: 'top 88%', once: true,
-    onEnter: () => cols.forEach((strip, i) => gsap.to(strip, {
-      yPercent: -100 * 20 / 21, duration: 1.8 + i * 0.25, ease: 'expo.out', delay: i * 0.06,
-    })),
-  });
-});
 
 /* ---------- momentum: things lean with scroll speed ---------- */
 if (!reduced) {
@@ -365,34 +297,11 @@ if (!reduced) {
   });
 }
 
-/* ---------- service chapters stack like cards: each new one slides over the last ---------- */
+/* ---------- service visuals tilt up out of the page as they arrive (text stays still) ---------- */
 if (!reduced) {
-  const panels = $$('.svc');
-  mm.add('(min-width: 1024px)', () => {
-    panels.forEach((p, i) => {
-      p.style.zIndex = String(i + 2);
-      p.classList.add('is-card');
-      if (i === panels.length - 1) return;
-      const next = panels[i + 1];
-      ScrollTrigger.create({
-        trigger: p,
-        start: () => (p.offsetHeight <= innerHeight ? 'top top' : 'bottom bottom'),
-        endTrigger: next, end: 'top top',
-        pin: true, pinSpacing: false,
-      });
-      gsap.timeline({ scrollTrigger: { trigger: next, start: 'top bottom', end: 'top top', scrub: true } })
-        .to($('.svc-grid', p), { scale: 0.9, yPercent: -6, ease: 'none' }, 0)
-        .to(p, { '--dim': 0.55, ease: 'none' }, 0);
-    });
-    return () => panels.forEach((p) => { p.classList.remove('is-card'); p.style.zIndex = ''; });
-  });
-  // Copy wipes in line by line; the visual tilts up out of the page.
-  panels.forEach((p) => {
-    const tl = gsap.timeline({ scrollTrigger: { trigger: p, start: 'top 85%', end: 'top 25%', scrub: 0.8 } });
-    tl.fromTo($$('.svc-tag, .lede, .svc-list li, .svc-actions', p),
-      { clipPath: 'inset(0 100% 0 0)', x: -24 }, { clipPath: 'inset(0 0% 0 0)', x: 0, stagger: 0.05, ease: 'power2.out' }, 0)
-      .fromTo($('.viz', p), { rotationX: 38, scale: 0.78, y: 120, transformPerspective: 1400, transformOrigin: '50% 100%' },
-        { rotationX: 0, scale: 1, y: 0, ease: 'power3.out' }, 0);
+  $$('.svc .viz').forEach((v) => {
+    gsap.fromTo(v, { rotationX: 30, scale: 0.86, y: 90, transformPerspective: 1400, transformOrigin: '50% 100%' },
+      { rotationX: 0, scale: 1, y: 0, ease: 'power3.out', scrollTrigger: { trigger: v, start: 'top 95%', end: 'top 45%', scrub: 0.8 } });
   });
 }
 
