@@ -10,19 +10,49 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
-const OUTER = 1.55, INNER = 0.95, DEPTH = 0.22;
+// Shapes and link offsets were solved numerically so each frame's band passes cleanly
+// through the other's opening (with clearance for the frame thickness).
+const DEPTH = 0.16, BEVEL_T = 0.07, BEVEL_S = 0.06;
+const DARK = [[2.3, 0], [-1.0, 1.2], [-1.0, -1.2]];          // long, sharp arrowhead
+const BLUE_R = 1.7;
+const PLANE_ANGLE = (70 * Math.PI) / 180; // the frames meet at 70°, not 90°, so both faces read like the logo
+const BLUE = [0, 1, 2].map((i) => { const a = Math.PI + i * (2 * Math.PI / 3); return [Math.cos(a) * BLUE_R, Math.sin(a) * BLUE_R]; });
 
-function triFrame() {
-  const tri = (r) => [0, 1, 2].map((i) => {
-    const a = Math.PI / 2 + (i * Math.PI * 2) / 3;
-    return new Vector2(Math.cos(a) * r, Math.sin(a) * r);
-  });
-  const shape = new Shape(tri(OUTER));
-  shape.holes.push(new Path(tri(INNER).reverse()));
+function incenter(P) {
+  const d = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  const a = d(P[1], P[2]), b = d(P[0], P[2]), c = d(P[0], P[1]), s = a + b + c;
+  const I = [(a * P[0][0] + b * P[1][0] + c * P[2][0]) / s, (a * P[0][1] + b * P[1][1] + c * P[2][1]) / s];
+  const area = Math.abs((P[1][0] - P[0][0]) * (P[2][1] - P[0][1]) - (P[2][0] - P[0][0]) * (P[1][1] - P[0][1])) / 2;
+  return { I, r: (2 * area) / s };
+}
+function inset(P, band) {
+  const { I, r } = incenter(P);
+  const k = (r - band) / r;
+  return P.map(([x, y]) => [I[0] + (x - I[0]) * k, I[1] + (y - I[1]) * k]);
+}
+function tracePath(path, P, radius) {
+  if (!radius) { path.moveTo(P[0][0], P[0][1]); P.slice(1).forEach((p) => path.lineTo(p[0], p[1])); path.closePath(); return path; }
+  const n = P.length;
+  for (let i = 0; i < n; i++) {
+    const p = P[i], prev = P[(i + n - 1) % n], next = P[(i + 1) % n];
+    const v1 = [prev[0] - p[0], prev[1] - p[1]], v2 = [next[0] - p[0], next[1] - p[1]];
+    const l1 = Math.hypot(...v1), l2 = Math.hypot(...v2);
+    const r = Math.min(radius, l1 / 3, l2 / 3);
+    const a = [p[0] + (v1[0] / l1) * r, p[1] + (v1[1] / l1) * r];
+    const c = [p[0] + (v2[0] / l2) * r, p[1] + (v2[1] / l2) * r];
+    if (i === 0) path.moveTo(a[0], a[1]); else path.lineTo(a[0], a[1]);
+    path.quadraticCurveTo(p[0], p[1], c[0], c[1]);
+  }
+  path.closePath();
+  return path;
+}
+function frameGeo(P, band, round, bevelSeg) {
+  const shape = tracePath(new Shape(), P, round);
+  shape.holes.push(tracePath(new Path(), inset(P, band).reverse(), round * 0.6));
   const geo = new ExtrudeGeometry(shape, {
-    depth: DEPTH, bevelEnabled: true, bevelThickness: 0.09, bevelSize: 0.07, bevelSegments: 10, curveSegments: 1,
+    depth: DEPTH, bevelEnabled: true, bevelThickness: BEVEL_T, bevelSize: BEVEL_S, bevelSegments: bevelSeg, curveSegments: 10,
   });
-  geo.center();
+  geo.translate(0, 0, -DEPTH / 2);
   geo.computeVertexNormals();
   return geo;
 }
@@ -67,26 +97,34 @@ export function initHeroScene(canvas, { reduced = false } = {}) {
   key.position.set(4, 5, 6);
   const rim = new DirectionalLight(0x7db2ff, 4);
   rim.position.set(-6, -1, -4);
-  const glint = new PointLight(0xffffff, 10, 12);
+  const glint = new PointLight(0xffffff, 6, 12);
   scene.add(key, rim, glint, new AmbientLight(0x2a3a52, 0.8));
 
-  const base = triFrame();
-  const geoA = base.clone(); geoA.rotateZ(-Math.PI / 2);                 // points +x, lies in XY
-  const geoB = base.clone(); geoB.rotateZ(Math.PI / 2); geoB.rotateX(Math.PI / 2); // points -x, lies in XZ
+  // Dark arrowhead: the link line is x = -0.36 in its own plane; map it onto world X.
+  const geoA = frameGeo(DARK, 0.4, 0.05, 4);
+  geoA.translate(0.36, 0, 0); geoA.rotateZ(-Math.PI / 2);
+  // Blue frame: link line runs through its incenter along -x; tilt it 70° out of the dark frame's plane, shifted 0.64 along X.
+  const geoB = frameGeo(BLUE, 0.42, 0.3, 10);
+  const { I: bc } = incenter(BLUE);
+  geoB.translate(-bc[0], -bc[1], 0); geoB.rotateZ(-Math.PI); geoB.rotateX(PLANE_ANGLE); geoB.translate(0.64, 0, 0);
+  // Centre the pair.
+  geoA.computeBoundingBox(); geoB.computeBoundingBox();
+  const bb = geoA.boundingBox.clone().union(geoB.boundingBox);
+  const cx = (bb.min.x + bb.max.x) / 2, cy = (bb.min.y + bb.max.y) / 2, cz = (bb.min.z + bb.max.z) / 2;
+  geoA.translate(-cx, -cy, -cz); geoB.translate(-cx, -cy, -cz);
 
+  // Materials matched to the logo: glossy gunmetal and satin sky blue.
   const steel = new MeshPhysicalMaterial({
-    color: 0xa3b1c2, metalness: 1, roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 2.2,
+    color: 0x2a3e45, metalness: 0.7, roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.12, envMapIntensity: 1.0,
   });
   const sky = new MeshPhysicalMaterial({
-    color: 0x5b97f5, metalness: 0.25, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.04,
-    iridescence: 0.55, iridescenceIOR: 1.4, sheen: 0.6, sheenColor: new Color(0xd8e8ff),
-    emissive: new Color(0x1d4fb8), emissiveIntensity: 0.12, envMapIntensity: 1.1,
+    color: 0x5f9fee, metalness: 0.0, roughness: 0.36, clearcoat: 0.6, clearcoatRoughness: 0.25,
+    sheen: 0.5, sheenRoughness: 0.5, sheenColor: new Color(0xcfe2ff), envMapIntensity: 0.9,
+    emissive: new Color(0x1d4fb8), emissiveIntensity: 0.06,
   });
 
-  // Linked: each frame's tip passes through the other's opening (offset solved for these radii).
-  const D = 1.45;
-  const a = new Mesh(geoA, steel); a.position.x = -D / 2;
-  const b = new Mesh(geoB, sky);   b.position.x = D / 2;
+  const a = new Mesh(geoA, steel);
+  const b = new Mesh(geoB, sky);
   const mark = new Group();
   mark.add(a, b);
   const rig = new Group();
@@ -113,10 +151,13 @@ export function initHeroScene(canvas, { reduced = false } = {}) {
 
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new Vector2(256, 256), 0.32, 0.55, 0.86);
+  const bloom = new UnrealBloomPass(new Vector2(256, 256), 0.28, 0.5, 0.93);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
+  // Rest pose found by rendering candidates side by side with the DDA logo.
+  const POSE = { x: -0.6, y: 0.85, z: 0.4, r: 0.45 };
+  const debug = /[?&]markdebug/.test(location.search);
   let progress = 0;
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
   addEventListener('pointermove', (e) => {
@@ -152,14 +193,17 @@ export function initHeroScene(canvas, { reduced = false } = {}) {
 
   const clock = new Clock();
   function frame() {
-    const t = clock.getElapsedTime();
+    const t = debug ? 0 : clock.getElapsedTime();
     pointer.x += (pointer.tx - pointer.x) * 0.05;
     pointer.y += (pointer.ty - pointer.y) * 0.05;
     const p = progress;
     // Idle: a slow tumble that shows both frames passing through each other.
-    mark.rotation.y = Math.PI / 4 + Math.sin(t * 0.35) * 0.55 + p * Math.PI;
-    mark.rotation.x = 0.78 + Math.sin(t * 0.4) * 0.12;
-    mark.rotation.z = -0.35 + Math.cos(t * 0.3) * 0.08;
+    // Rest pose reproduces the logo; it sways gently around it and turns as you scroll.
+    const sway = debug ? 0 : 1;
+    mark.rotation.x = POSE.x + Math.sin(t * 0.45) * 0.1 * sway - p * 0.4;
+    mark.rotation.y = POSE.y + Math.sin(t * 0.32) * 0.28 * sway + p * Math.PI * 0.9;
+    mark.rotation.z = POSE.z + Math.cos(t * 0.27) * 0.05 * sway;
+    rig.rotation.z = POSE.r;
     rig.rotation.y = pointer.x * 0.4;
     rig.rotation.x = pointer.y * 0.25 + p * 0.6;
     rig.position.y = Math.sin(t * 0.9) * 0.1 + p * 1.2;
@@ -167,7 +211,7 @@ export function initHeroScene(canvas, { reduced = false } = {}) {
     rig.scale.setScalar(s);
     glint.position.set(Math.cos(t * 0.7) * 4, Math.sin(t * 0.5) * 2.5, 3.5);
     dust.rotation.y = t * 0.03 + p * 0.6;
-    bloom.strength = 0.32 + p * 0.3;
+    bloom.strength = 0.28 + p * 0.25;
     composer.render();
   }
 
@@ -178,5 +222,6 @@ export function initHeroScene(canvas, { reduced = false } = {}) {
     renderer.setAnimationLoop(() => { if (visible) frame(); });
   }
   anchor?.classList.add('webgl-ready');
+  if (debug) window.__dxMark = { POSE, render: frame, pointer, mark };
   return { setProgress(v) { progress = v; } };
 }
