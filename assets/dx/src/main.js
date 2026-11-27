@@ -96,36 +96,117 @@ if (!reduced) {
   const lines = $$('.hero [data-line]');
   if (lines.length) {
     gsap.from(lines, { yPercent: 110, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: 0.08, delay: 0.1 });
-    gsap.from('.hero [data-after]', { opacity: 0, y: 16, duration: 0.9, ease: 'power3.out', delay: 0.55, stagger: 0.06 });
+    gsap.from('.hero [data-after]', { clipPath: 'inset(0 0 100% 0)', y: 28, duration: 1.1, ease: 'expo.out', delay: 0.5, stagger: 0.08, clearProps: 'clipPath' });
   }
 }
 
-/* ---------- section headings: words rise into place as they scroll in ---------- */
+/* ---------- section headings: letters flip up in 3D, tied to scroll ---------- */
 if (!reduced) {
   document.fonts.ready.then(() => {
     $$('[data-split]').forEach((h) => {
-      const split = SplitText.create(h, { type: 'words', mask: 'words' });
-      gsap.from(split.words, {
-        yPercent: 105, duration: 0.9, ease: 'expo.out', stagger: 0.045,
-        scrollTrigger: { trigger: h, start: 'top 85%', once: true },
-      });
+      const split = SplitText.create(h, { type: 'words,chars' });
+      h.style.perspective = '900px';
+      gsap.fromTo(split.chars,
+        { rotationX: -95, yPercent: 60, z: -60, transformOrigin: '50% 100% -30px' },
+        { rotationX: 0, yPercent: 0, z: 0, ease: 'power3.out', stagger: 0.018,
+          scrollTrigger: { trigger: h, start: 'top 92%', end: 'top 58%', scrub: 0.7 } });
     });
     ScrollTrigger.refresh();
   });
 }
 
-/* ---------- counters ---------- */
+/* ---------- hero lines drift apart as you leave ---------- */
+if (!reduced) {
+  $$('.hero h1 .ln').forEach((ln, i) => {
+    gsap.to(ln, { xPercent: (i % 2 ? 1 : -1) * (6 + i * 3), ease: 'none',
+      scrollTrigger: { trigger: ln.closest('section'), start: 'top top', end: 'bottom top', scrub: true } });
+  });
+}
+
+/* ---------- counters roll like an odometer ---------- */
 $$('[data-count]').forEach((el) => {
-  const end = parseFloat(el.dataset.count);
-  const fmt = (v) => (Number.isInteger(end) ? Math.round(v) : v.toFixed(1));
-  if (reduced) { el.textContent = fmt(end); return; }
-  const o = { v: 0 };
-  el.textContent = '0';
+  const target = el.dataset.count;
+  if (reduced) { el.textContent = target; return; }
+  el.textContent = '';
+  el.classList.add('odo');
+  el.setAttribute('aria-label', target);
+  const cols = [...target].map((ch, i) => {
+    const col = document.createElement('span');
+    col.className = 'odo-col';
+    col.setAttribute('aria-hidden', 'true');
+    const strip = document.createElement('span');
+    strip.className = 'odo-strip';
+    // Two full turns of 0–9, then the target digit.
+    strip.innerHTML = [...'01234567890123456789', ch].map((d) => `<span>${d}</span>`).join('');
+    col.appendChild(strip);
+    el.appendChild(col);
+    // Size each column to its final digit so "150" doesn't read as "1 50".
+    const probe = document.createElement('span');
+    probe.textContent = ch;
+    probe.style.cssText = 'position:absolute;visibility:hidden';
+    el.appendChild(probe);
+    col.style.width = probe.getBoundingClientRect().width + 'px';
+    probe.remove();
+    return strip;
+  });
+  gsap.set(cols, { yPercent: 0 });
   ScrollTrigger.create({
-    trigger: el, start: 'top 90%', once: true,
-    onEnter: () => gsap.to(o, { v: end, duration: 1.6, ease: 'power2.out', onUpdate: () => (el.textContent = fmt(o.v)) }),
+    trigger: el, start: 'top 88%', once: true,
+    onEnter: () => cols.forEach((strip, i) => gsap.to(strip, {
+      yPercent: -100 * 20 / 21, duration: 1.8 + i * 0.25, ease: 'expo.out', delay: i * 0.06,
+    })),
   });
 });
+
+/* ---------- momentum: things lean with scroll speed ---------- */
+if (!reduced) {
+  const skewers = $$('[data-skew]');
+  if (skewers.length) {
+    const setters = skewers.map((el) => gsap.quickTo(el, 'skewY', { duration: 0.5, ease: 'power3' }));
+    ScrollTrigger.create({
+      onUpdate: (self) => {
+        const v = gsap.utils.clamp(-5, 5, self.getVelocity() / -320);
+        setters.forEach((set) => set(v));
+      },
+    });
+  }
+}
+
+/* ---------- kinetic ticker: drifts, speeds up and flips direction with your scroll ---------- */
+$$('[data-ticker]').forEach((band) => {
+  if (reduced) return;
+  const rows = $$('.ticker-row', band).map((el, i) => ({ el, x: i % 2 ? -50 : 0, dir: i % 2 ? 1 : -1 }));
+  let push = 0, sign = 1, live = false;
+  ScrollTrigger.create({
+    trigger: band, start: 'top bottom', end: 'bottom top',
+    onToggle: (self) => (live = self.isActive),
+    onUpdate: (self) => { push = gsap.utils.clamp(-14, 14, self.getVelocity() / 140); sign = self.direction; },
+  });
+  gsap.ticker.add((t, dt) => {
+    if (!live) return;
+    push *= 0.93;
+    rows.forEach((r) => {
+      r.x += r.dir * sign * (0.012 + Math.abs(push) * 0.012) * dt * 0.06;
+      if (r.x <= -50) r.x += 50;
+      if (r.x > 0) r.x -= 50;
+      r.el.style.transform = `translate3d(${r.x}%,0,0)`;
+    });
+  });
+});
+
+/* ---------- magnetic buttons ---------- */
+if (!reduced && matchMedia('(pointer: fine)').matches) {
+  $$('.btn').forEach((b) => {
+    const xTo = gsap.quickTo(b, 'x', { duration: 0.5, ease: 'power3' });
+    const yTo = gsap.quickTo(b, 'y', { duration: 0.5, ease: 'power3' });
+    b.addEventListener('pointermove', (e) => {
+      const r = b.getBoundingClientRect();
+      xTo((e.clientX - r.left - r.width / 2) * 0.28);
+      yTo((e.clientY - r.top - r.height / 2) * 0.4);
+    });
+    b.addEventListener('pointerleave', () => { gsap.to(b, { x: 0, y: 0, duration: 0.9, ease: 'elastic.out(1, 0.4)' }); });
+  });
+}
 
 const mm = gsap.matchMedia();
 
@@ -196,8 +277,11 @@ if (fan && !reduced) {
 /* ---------- tilt-in cards (portfolio grid) ---------- */
 if (!reduced) {
   $$('[data-tilt-in]').forEach((el) => {
-    gsap.fromTo(el, { rotationX: 28, y: 60, transformPerspective: 1100, transformOrigin: '50% 100%' },
-      { rotationX: 0, y: 0, ease: 'none', scrollTrigger: { trigger: el, start: 'top 98%', end: 'top 60%', scrub: 0.5 } });
+    const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 98%', end: 'top 55%', scrub: 0.6 } });
+    tl.fromTo(el, { rotationX: 32, y: 90, scale: 0.92, transformPerspective: 1100, transformOrigin: '50% 100%' },
+      { rotationX: 0, y: 0, scale: 1, ease: 'power2.out' }, 0)
+      .fromTo(el.querySelector('.shot'), { clipPath: 'inset(22% 10% 22% 10% round 10px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'power2.out' }, 0)
+      .fromTo(el.querySelector('.shot img'), { scale: 1.25 }, { scale: 1, ease: 'power2.out' }, 0);
   });
   // Pointer tilt: answers the visitor's hover.
   $$('[data-tilt]').forEach((el) => {
@@ -238,12 +322,12 @@ if (!reduced) {
       const k = i - (cards.length - 1) / 2;
       tl.fromTo(c, { x: 0, rotationY: 0, z: -40, rotationZ: 0 }, { x: k * 150, rotationY: k * -22, z: -Math.abs(k) * 90, rotationZ: k * 4, ease: 'none' }, 0);
     });
-    tl.fromTo($$('.chip-float', v), { y: 40, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.15, ease: 'none' }, 0.1);
+    tl.fromTo($$('.chip-float', v), { y: 60, scale: 0.6, rotationX: -60 }, { y: 0, scale: 1, rotationX: 0, stagger: 0.15, ease: 'back.out(1.8)' }, 0.1);
   });
   // Google: bars rise as you scroll.
   $$('[data-bars]').forEach((v) => {
     gsap.fromTo($$('.bar', v), { scaleY: 0.08 }, { scaleY: 1, ease: 'none', stagger: 0.08, scrollTrigger: scrub(v, 'top 85%', 'center 45%') });
-    gsap.fromTo($$('.serp-ad', v), { rotationX: -35, y: 30, opacity: 0 }, { rotationX: 0, y: 0, opacity: 1, stagger: 0.1, ease: 'none', scrollTrigger: scrub(v, 'top 90%', 'top 40%') });
+    gsap.fromTo($$('.serp-ad', v), { rotationX: -80, y: 40, transformOrigin: '50% 0%' }, { rotationX: 0, y: 0, stagger: 0.12, ease: 'back.out(1.4)', scrollTrigger: scrub(v, 'top 90%', 'top 40%') });
   });
   // AI video: a ring of vertical videos spins with scroll (and drifts on its own).
   $$('[data-ring]').forEach((v) => {
@@ -278,6 +362,37 @@ if (!reduced) {
     rows.slice(0, idx).forEach((r) => tl.fromTo(r, { y: 0, opacity: 1 }, { y: () => h(), opacity: 0.55, ease: 'power1.inOut' }, 0));
     const pos = $('[data-rank-pos]', v);
     tl.eventCallback('onUpdate', () => { if (pos) pos.textContent = String(Math.max(1, Math.round(idx + 1 - tl.progress() * idx))); });
+  });
+}
+
+/* ---------- service chapters stack like cards: each new one slides over the last ---------- */
+if (!reduced) {
+  const panels = $$('.svc');
+  mm.add('(min-width: 1024px)', () => {
+    panels.forEach((p, i) => {
+      p.style.zIndex = String(i + 2);
+      p.classList.add('is-card');
+      if (i === panels.length - 1) return;
+      const next = panels[i + 1];
+      ScrollTrigger.create({
+        trigger: p,
+        start: () => (p.offsetHeight <= innerHeight ? 'top top' : 'bottom bottom'),
+        endTrigger: next, end: 'top top',
+        pin: true, pinSpacing: false,
+      });
+      gsap.timeline({ scrollTrigger: { trigger: next, start: 'top bottom', end: 'top top', scrub: true } })
+        .to($('.svc-grid', p), { scale: 0.9, yPercent: -6, ease: 'none' }, 0)
+        .to(p, { '--dim': 0.55, ease: 'none' }, 0);
+    });
+    return () => panels.forEach((p) => { p.classList.remove('is-card'); p.style.zIndex = ''; });
+  });
+  // Copy wipes in line by line; the visual tilts up out of the page.
+  panels.forEach((p) => {
+    const tl = gsap.timeline({ scrollTrigger: { trigger: p, start: 'top 85%', end: 'top 25%', scrub: 0.8 } });
+    tl.fromTo($$('.svc-tag, .lede, .svc-list li, .svc-actions', p),
+      { clipPath: 'inset(0 100% 0 0)', x: -24 }, { clipPath: 'inset(0 0% 0 0)', x: 0, stagger: 0.05, ease: 'power2.out' }, 0)
+      .fromTo($('.viz', p), { rotationX: 38, scale: 0.78, y: 120, transformPerspective: 1400, transformOrigin: '50% 100%' },
+        { rotationX: 0, scale: 1, y: 0, ease: 'power3.out' }, 0);
   });
 }
 

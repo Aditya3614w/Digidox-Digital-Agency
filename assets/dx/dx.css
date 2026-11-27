@@ -483,3 +483,28 @@ a:hover .shot.shot-ready img { transform: translateY(calc(-1 * var(--pan, 0%)));
 /* portfolio card description */
 .work-desc { color: var(--muted-on-light); font-size: var(--step--1); margin-top: .2rem; }
 .shot-name { background: radial-gradient(80% 90% at 30% 20%, rgba(125,178,255,.18), transparent 70%); }
+
+/* ===================== cinematic scroll layer ===================== */
+.svc { position: relative; --dim: 0; }
+.svc::after { content: ""; position: absolute; inset: 0; background: #05080c; opacity: var(--dim); pointer-events: none; z-index: 3; }
+.svc.is-card { min-height: 100vh; display: grid; align-content: center; border-radius: 36px 36px 0 0; box-shadow: 0 -30px 60px -20px rgba(5, 8, 12, .55); will-change: transform; }
+.svc.is-card + .svc.is-card { margin-top: -36px; }
+.svc-grid { transform-origin: 50% 0; will-change: transform; }
+
+/* odometer digits */
+.odo { display: inline-flex; overflow: hidden; line-height: 1; height: 1em; vertical-align: top; }
+.odo-col { display: inline-block; height: 1em; overflow: hidden; }
+.odo-strip { display: flex; flex-direction: column; will-change: transform; }
+.odo-strip span { display: block; height: 1em; line-height: 1; }
+
+/* kinetic ticker */
+.ticker { background: var(--gunmetal); color: var(--text-on-dark); padding: clamp(2.5rem, 5vw, 4rem) 0; overflow: hidden; position: relative; z-index: 9; border-top: 1px solid var(--steel-line); }
+.ticker-row { display: flex; width: max-content; white-space: nowrap; font-family: var(--f-display); font-weight: 700; font-size: clamp(3rem, 8vw, 7.5rem); letter-spacing: -0.035em; line-height: 1.05; will-change: transform; }
+.ticker-row span { display: inline-flex; align-items: center; gap: .35em; padding-right: .35em; }
+.ticker-row i { display: inline-block; width: .32em; height: .32em; background: var(--sky); transform: rotate(45deg); border-radius: 3px; }
+.ticker-row.outline { color: transparent; -webkit-text-stroke: 1.5px #4a5869; }
+.ticker-row.outline i { background: none; border: 1.5px solid #4a5869; }
+
+[data-skew] { will-change: transform; }
+.btn { will-change: transform; }
+.hero h1 .ln { will-change: transform; }
