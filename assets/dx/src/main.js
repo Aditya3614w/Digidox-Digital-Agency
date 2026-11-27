@@ -48,12 +48,24 @@ function closeNav() {
   nav.classList.remove('open');
   toggle?.setAttribute('aria-expanded', 'false');
   document.body.classList.remove('nav-open');
+  lenis?.start();
 }
 toggle?.addEventListener('click', () => {
   const open = !nav.classList.contains('open');
   nav.classList.toggle('open', open);
   toggle.setAttribute('aria-expanded', String(open));
   document.body.classList.toggle('nav-open', open);
+  if (open) lenis?.stop(); else lenis?.start();
+});
+// Same-page links like /#contact: close the menu and scroll smoothly instead of reloading.
+$$('.site-nav a[href^="/#"], .mobile-cta a[href^="/#"]').forEach((a) => {
+  a.addEventListener('click', (e) => {
+    const id = a.getAttribute('href').slice(1);
+    if (location.pathname !== '/' || !$(id)) { closeNav(); return; }
+    e.preventDefault();
+    closeNav();
+    scrollToTarget(id);
+  });
 });
 $$('.nav-drop > button').forEach((btn) => {
   btn.addEventListener('click', (e) => {
@@ -208,7 +220,7 @@ if (fan && !reduced) {
 
 /* ---------- tilt-in cards (portfolio grid) ---------- */
 if (!reduced) {
-  $$('[data-tilt-in]').forEach((el) => {
+  if (matchMedia('(min-width: 761px)').matches) $$('[data-tilt-in]').forEach((el) => {
     const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 98%', end: 'top 55%', scrub: 0.6 } });
     tl.fromTo(el, { rotationX: 32, y: 90, scale: 0.92, transformPerspective: 1100, transformOrigin: '50% 100%' },
       { rotationX: 0, y: 0, scale: 1, ease: 'power2.out' }, 0)
@@ -300,7 +312,8 @@ if (!reduced) {
 /* ---------- service visuals tilt up out of the page as they arrive (text stays still) ---------- */
 if (!reduced) {
   $$('.svc .viz').forEach((v) => {
-    gsap.fromTo(v, { rotationX: 30, scale: 0.86, y: 90, transformPerspective: 1400, transformOrigin: '50% 100%' },
+    const small = innerWidth < 761;
+    gsap.fromTo(v, { rotationX: small ? 18 : 30, scale: small ? 0.92 : 0.86, y: small ? 0 : 90, transformPerspective: 1400, transformOrigin: small ? '50% 50%' : '50% 100%' },
       { rotationX: 0, scale: 1, y: 0, ease: 'power3.out', scrollTrigger: { trigger: v, start: 'top 95%', end: 'top 45%', scrub: 0.8 } });
   });
 }
