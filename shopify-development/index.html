@@ -19,8 +19,8 @@
 <link rel="apple-touch-icon" href="/assets/fevicon.png">
 <link rel="preload" href="/assets/dx/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/dx/fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/dx/dx.css?v=20261127">
-<script defer src="/assets/dx/dx.js?v=20261127"></script>
+<link rel="stylesheet" href="/assets/dx/dx.css?v=20261127b">
+<script defer src="/assets/dx/dx.js?v=20261127b"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=GT-NN6NP559"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -214,8 +214,10 @@
           <button type="button" aria-expanded="false">Services <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></button>
           <div class="drop-panel">
             <a href="/shopify-development/" aria-current="page">Shopify development<small>Custom stores, CRO, B2B and B2C builds</small></a>
-            <a href="/performance-marketing/">Performance marketing<small>Meta and Google ads built around ROAS</small></a>
+            <a href="/performance-marketing/">Performance marketing<small>Meta ads and Google ads built around ROAS</small></a>
             <a href="/ecommerce-marketplace-management/">Marketplace management<small>Amazon, Flipkart, Myntra, Noon and more</small></a>
+            <a href="/#ai-video">AI video creation<small>Product films and ad creatives</small></a>
+            <a href="/#seo">SEO<small>Technical and ecommerce SEO</small></a>
           </div>
         </li>
         <li><a href="/portfolio/">Our work</a></li>
@@ -227,6 +229,7 @@
   </div>
 </header>
 <main id="main"><section class="dark hero hero-sub" aria-labelledby="h1">
+  <canvas id="hero3d" class="hero-canvas" aria-hidden="true"></canvas>
   <div class="wrap hero-grid">
     <div>
       <span class="kicker" data-after>Shopify development</span>
@@ -236,14 +239,13 @@
       <ul class="hero-proof" data-after><li>900+ brands served</li><li>Frontend + backend</li><li>B2B and B2C</li><li>Technical SEO ready</li></ul>
     </div>
     <div class="hero-visual" aria-hidden="true">
-  <canvas id="hero3d"></canvas>
   <img class="fallback-mark" src="/assets/fevicon.png" alt="">
 </div>
   </div>
 </section>
 <section class="light band" aria-labelledby="inc-h">
   <div class="wrap">
-    <h2 class="h-sec" id="inc-h">Everything a premium Shopify store needs.</h2>
+    <h2 class="h-sec" data-split id="inc-h">Everything a premium Shopify store needs.</h2>
     <p class="lede">Design, development and the backend setup that makes the store run cleanly every day.</p>
     <div class="feat-grid"><div class="feat"><h3>Custom theme development</h3><p>Storefronts built around your brand and the way your customers shop.</p><ul><li>Custom sections and layouts</li><li>Brand-led homepage</li><li>Mobile-first UI</li><li>Trust-building design</li></ul></div><div class="feat"><h3>Product page development</h3><p>Product pages with the right structure, content order and features to convert.</p><ul><li>Custom product functionality</li><li>Variants, bundles and add-ons</li><li>Upsell and CRO features</li><li>Faster buying flow</li></ul></div><div class="feat"><h3>Backend Shopify setup</h3><p>The logic behind the storefront, set up so operations stay simple.</p><ul><li>Collections and filters</li><li>Metafields and custom data</li><li>Navigation and menus</li><li>Operational setup</li></ul></div><div class="feat"><h3>Apps and custom features</h3><p>The right apps, configured properly, plus custom logic where apps fall short.</p><ul><li>Third-party app setup</li><li>App compatibility</li><li>Custom sections and logic</li><li>Functionality extensions</li></ul></div><div class="feat"><h3>B2B and B2C solutions</h3><p>Wholesale and retail on one store, with the right pricing and visibility rules.</p><ul><li>Wholesale and retail setup</li><li>Pricing and visibility logic</li><li>Customer segmentation</li><li>Scalable structure</li></ul></div><div class="feat"><h3>Technical SEO for Shopify</h3><p>Structured for search from the first deploy.</p><ul><li>Technical SEO setup</li><li>Clean page architecture</li><li>Metadata and indexing</li><li>Performance and crawl readiness</li></ul></div></div>
   </div>
@@ -252,7 +254,7 @@
 <section class="dark band" aria-labelledby="auto-h">
   <div class="wrap split">
     <div>
-      <h2 class="h-sec" id="auto-h">Email and WhatsApp automation, built in.</h2>
+      <h2 class="h-sec" data-split id="auto-h">Email and WhatsApp automation, built in.</h2>
       <p class="lede">The second sale is cheaper than the first. We set up the flows that bring customers back without anyone pressing send.</p>
     </div>
     <div>
@@ -263,14 +265,14 @@
 
 <section class="light band" aria-labelledby="why-h">
   <div class="wrap">
-    <h2 class="h-sec" id="why-h">Polished on the surface, solid underneath.</h2>
+    <h2 class="h-sec" data-split id="why-h">Polished on the surface, solid underneath.</h2>
     <div class="feat-grid"><div class="feat"><h3>Ready to sell at launch</h3><p>Store structure, conversion pages and operational setup are all done before handover.</p></div><div class="feat"><h3>Mobile first</h3><p>Most ecommerce traffic is mobile, so we design for speed, clarity and thumbs first.</p></div><div class="feat"><h3>Deep Shopify knowledge</h3><p>Theme logic, admin workflows, product structure and customer experience, all understood.</p></div><div class="feat"><h3>Enterprise capability</h3><p>Large catalogs, complex logic and scalable page architecture handled cleanly.</p></div><div class="feat"><h3>One team for growth</h3><p>The same people can run your Meta and Google ads, so the store and the media plan fit.</p></div><div class="feat"><h3>Clear communication</h3><p>You always know what’s being built, what’s next and when it ships.</p></div></div>
   </div>
 </section>
 
 <section class="band" aria-labelledby="faq-h">
   <div class="wrap split">
-    <div><h2 class="h-sec" id="faq-h">Common Shopify questions.</h2></div>
+    <div><h2 class="h-sec" data-split id="faq-h">Common Shopify questions.</h2></div>
     <div class="faq"><details><summary>Do you build Shopify stores from scratch?</summary><p>Yes. We build complete Shopify websites from scratch, including theme setup, store structure, product pages and launch-ready functionality.</p></details><details><summary>Can you work on an existing Shopify store?</summary><p>Yes. We revamp, optimise or extend existing stores with better design, custom sections, product page improvements and backend enhancements.</p></details><details><summary>Do you handle B2B and B2C Shopify stores?</summary><p>Yes. We work on both and structure the store around your business model, pricing rules and customer flow.</p></details><details><summary>Will my Shopify store be SEO-ready?</summary><p>Yes. Technical SEO is part of every build, so the store starts with a clean structure, metadata, schema and crawlable architecture.</p></details></div>
   </div>
 </section>
@@ -278,7 +280,7 @@
 <section class="dark band" id="contact" aria-labelledby="c-h">
   <div class="wrap contact-grid">
     <div>
-      <h2 class="h-sec" id="c-h">Tell us about your Shopify project.</h2>
+      <h2 class="h-sec" data-split id="c-h">Tell us about your Shopify project.</h2>
       <p class="lede">Share your requirements and we’ll recommend the right build, functionality and growth setup for your business.</p>
       <ul class="contact-list">
   <li><a href="https://wa.me/919643650586?text=Hi%20Digidox%20Digital%20Agency%2C%20I%20want%20to%20discuss%20my%20project." target="_blank" rel="noopener"><small>WhatsApp or call</small><b>+91 96436 50586</b></a></li>
@@ -329,7 +331,8 @@
           <li><a href="/shopify-development/">Shopify development</a></li>
           <li><a href="/performance-marketing/">Performance marketing</a></li>
           <li><a href="/ecommerce-marketplace-management/">Marketplace management</a></li>
-          <li><a href="/#services">All services</a></li>
+          <li><a href="/#ai-video">AI video creation</a></li>
+          <li><a href="/#seo">SEO</a></li>
         </ul>
       </div>
       <div>

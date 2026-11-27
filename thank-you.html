@@ -19,8 +19,8 @@
 <link rel="apple-touch-icon" href="/assets/fevicon.png">
 <link rel="preload" href="/assets/dx/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/dx/fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/dx/dx.css?v=20261127">
-<script defer src="/assets/dx/dx.js?v=20261127"></script>
+<link rel="stylesheet" href="/assets/dx/dx.css?v=20261127b">
+<script defer src="/assets/dx/dx.js?v=20261127b"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=GT-NN6NP559"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -49,8 +49,10 @@
           <button type="button" aria-expanded="false">Services <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></button>
           <div class="drop-panel">
             <a href="/shopify-development/">Shopify development<small>Custom stores, CRO, B2B and B2C builds</small></a>
-            <a href="/performance-marketing/">Performance marketing<small>Meta and Google ads built around ROAS</small></a>
+            <a href="/performance-marketing/">Performance marketing<small>Meta ads and Google ads built around ROAS</small></a>
             <a href="/ecommerce-marketplace-management/">Marketplace management<small>Amazon, Flipkart, Myntra, Noon and more</small></a>
+            <a href="/#ai-video">AI video creation<small>Product films and ad creatives</small></a>
+            <a href="/#seo">SEO<small>Technical and ecommerce SEO</small></a>
           </div>
         </li>
         <li><a href="/portfolio/">Our work</a></li>
@@ -63,6 +65,7 @@
 </header>
 <main id="main">
 <section class="dark hero thanks" aria-labelledby="ty-h">
+  <canvas id="hero3d" class="hero-canvas" aria-hidden="true"></canvas>
   <div class="wrap hero-grid">
     <div>
       <span class="kicker" data-after>Inquiry received</span>
@@ -74,7 +77,6 @@
       </div>
     </div>
     <div class="hero-visual" aria-hidden="true">
-  <canvas id="hero3d"></canvas>
   <img class="fallback-mark" src="/assets/fevicon.png" alt="">
 </div>
   </div>
@@ -98,7 +100,8 @@
           <li><a href="/shopify-development/">Shopify development</a></li>
           <li><a href="/performance-marketing/">Performance marketing</a></li>
           <li><a href="/ecommerce-marketplace-management/">Marketplace management</a></li>
-          <li><a href="/#services">All services</a></li>
+          <li><a href="/#ai-video">AI video creation</a></li>
+          <li><a href="/#seo">SEO</a></li>
         </ul>
       </div>
       <div>

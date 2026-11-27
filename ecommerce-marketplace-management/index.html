@@ -19,8 +19,8 @@
 <link rel="apple-touch-icon" href="/assets/fevicon.png">
 <link rel="preload" href="/assets/dx/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/dx/fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/dx/dx.css?v=20261127">
-<script defer src="/assets/dx/dx.js?v=20261127"></script>
+<link rel="stylesheet" href="/assets/dx/dx.css?v=20261127b">
+<script defer src="/assets/dx/dx.js?v=20261127b"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=GT-NN6NP559"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -49,8 +49,10 @@
           <button type="button" aria-expanded="false">Services <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></button>
           <div class="drop-panel">
             <a href="/shopify-development/">Shopify development<small>Custom stores, CRO, B2B and B2C builds</small></a>
-            <a href="/performance-marketing/">Performance marketing<small>Meta and Google ads built around ROAS</small></a>
+            <a href="/performance-marketing/">Performance marketing<small>Meta ads and Google ads built around ROAS</small></a>
             <a href="/ecommerce-marketplace-management/" aria-current="page">Marketplace management<small>Amazon, Flipkart, Myntra, Noon and more</small></a>
+            <a href="/#ai-video">AI video creation<small>Product films and ad creatives</small></a>
+            <a href="/#seo">SEO<small>Technical and ecommerce SEO</small></a>
           </div>
         </li>
         <li><a href="/portfolio/">Our work</a></li>
@@ -62,6 +64,7 @@
   </div>
 </header>
 <main id="main"><section class="dark hero hero-sub" aria-labelledby="h1">
+  <canvas id="hero3d" class="hero-canvas" aria-hidden="true"></canvas>
   <div class="wrap hero-grid">
     <div>
       <span class="kicker" data-after>Marketplace management</span>
@@ -71,21 +74,20 @@
       <ul class="hero-proof" data-after><li>End-to-end management</li><li>India and international</li><li>Growth and profit focused</li></ul>
     </div>
     <div class="hero-visual" aria-hidden="true">
-  <canvas id="hero3d"></canvas>
   <img class="fallback-mark" src="/assets/fevicon.png" alt="">
 </div>
   </div>
 </section>
 <section class="light band-tight" aria-labelledby="mp-h">
   <div class="wrap">
-    <h2 class="h-sec" id="mp-h" style="font-size:var(--step-3)">Platforms we manage</h2>
+    <h2 class="h-sec" data-split id="mp-h" style="font-size:var(--step-3)">Platforms we manage</h2>
     <ul class="chips"><li><img src="/ecommerce-marketplace-management/assets/marketplaces/amazon.svg" alt="" loading="lazy">Amazon</li><li><img src="/ecommerce-marketplace-management/assets/marketplaces/flipkart.png" alt="" loading="lazy">Flipkart</li><li><img src="/ecommerce-marketplace-management/assets/marketplaces/myntra.png" alt="" loading="lazy">Myntra</li><li><img src="/ecommerce-marketplace-management/assets/marketplaces/meesho.png" alt="" loading="lazy">Meesho</li><li><img src="/ecommerce-marketplace-management/assets/marketplaces/shopify.svg" alt="" loading="lazy">Shopify</li><li><img src="/ecommerce-marketplace-management/assets/marketplaces/blinkit.svg" alt="" loading="lazy">Blinkit</li><li><img src="/ecommerce-marketplace-management/assets/marketplaces/firstcry.png" alt="" loading="lazy">FirstCry</li><li><img src="/ecommerce-marketplace-management/assets/marketplaces/noon.png" alt="" loading="lazy">Noon</li><li><img src="/ecommerce-marketplace-management/assets/marketplaces/namshi.png" alt="" loading="lazy">Namshi</li><li><img src="/ecommerce-marketplace-management/assets/marketplaces/trendyol.svg" alt="" loading="lazy">Trendyol</li><li>and more</li></ul>
   </div>
 </section>
 
 <section class="light band" style="padding-top:0" aria-labelledby="svc-h">
   <div class="wrap">
-    <h2 class="h-sec" id="svc-h">The complete marketplace operation.</h2>
+    <h2 class="h-sec" data-split id="svc-h">The complete marketplace operation.</h2>
     <div class="feat-grid"><div class="feat"><h3>Marketplace management</h3><p>An optimised catalog that ranks, converts and stays healthy.</p><ul><li>Listing and catalog management</li><li>Bulk listing</li><li>Variations and parent-child</li><li>Title, bullet and description optimisation</li><li>Keyword research</li><li>Category and attributes</li><li>Listing errors</li><li>Orders, cancellations and returns</li><li>Account health</li></ul></div><div class="feat"><h3>Inventory and fulfilment</h3><p>The right products available at the right time, without excess stock.</p><ul><li>Inventory monitoring</li><li>Sales and run-rate analysis</li><li>Demand planning</li><li>Replenishment</li><li>FBA / FBN inventory</li><li>Shipment planning</li><li>Inbound and tracking</li><li>Out-of-stock prevention</li></ul></div><div class="feat"><h3>Advertising and PPC</h3><p>Ad spend turned into profitable growth.</p><ul><li>Campaign setup and structure</li><li>Keyword research</li><li>Auto and manual campaigns</li><li>Sponsored Products and Brands</li><li>Product targeting</li><li>Bid and budget management</li><li>Search term analysis</li><li>Negative keywords</li><li>ACOS and ROAS optimisation</li></ul></div><div class="feat"><h3>Creative and brand growth</h3><p>Products that stand out and build trust on the listing.</p><ul><li>A+ content</li><li>Brand story</li><li>Brand store</li><li>Premium product images</li><li>Infographics</li><li>Lifestyle images</li><li>Video creatives</li><li>Launch creatives</li></ul></div><div class="feat"><h3>Profitability and analytics</h3><p>Know where the business makes money and where it loses it.</p><ul><li>Sales performance reports</li><li>P&amp;L analysis</li><li>Marketplace fee analysis</li><li>Ad performance reports</li><li>Inventory and return reports</li><li>MTR reports</li><li>Product-level profitability</li><li>Dashboards</li></ul></div><div class="feat"><h3>Growth strategy</h3><p>Plans built on real marketplace data.</p><ul><li>Product launch strategy</li><li>Marketplace expansion</li><li>Competitor analysis</li><li>Pricing strategy</li><li>Product and keyword research</li><li>Sales growth planning</li></ul></div></div>
   </div>
 </section>
@@ -93,7 +95,7 @@
 <section class="dark band" aria-labelledby="proc-h">
   <div class="wrap split">
     <div>
-      <h2 class="h-sec" id="proc-h">Our ecommerce process.</h2>
+      <h2 class="h-sec" data-split id="proc-h">Our ecommerce process.</h2>
       <p class="lede">One team, one plan, from the first audit to scaling the winners. No juggling separate agencies for listings, ads and reporting.</p>
     </div>
     <div class="process"><span data-progress-line></span><div class="step"><span class="step-n">01</span><div><h3>Analyse</h3><p>We study your products, marketplace performance, competitors and current challenges.</p></div></div><div class="step"><span class="step-n">02</span><div><h3>Strategise</h3><p>A custom plan for listings, advertising, inventory and growth.</p></div></div><div class="step"><span class="step-n">03</span><div><h3>Execute</h3><p>Our team implements the strategy across your selected marketplaces.</p></div></div><div class="step"><span class="step-n">04</span><div><h3>Optimise</h3><p>Campaigns, listings, inventory and business performance are monitored continuously.</p></div></div><div class="step"><span class="step-n">05</span><div><h3>Scale</h3><p>Once we know what works, we scale the winning products, campaigns and marketplaces.</p></div></div></div>
@@ -102,7 +104,7 @@
 
 <section class="light band" aria-labelledby="why-h">
   <div class="wrap">
-    <h2 class="h-sec" id="why-h">One team. Complete ecommerce management.</h2>
+    <h2 class="h-sec" data-split id="why-h">One team. Complete ecommerce management.</h2>
     <div class="feat-grid"><div class="feat"><h3>End-to-end management</h3><p>From listing to advertising, inventory and reporting.</p></div><div class="feat"><h3>Data-driven decisions</h3><p>Strategy based on sales, ads, inventory and profitability data.</p></div><div class="feat"><h3>Multi-marketplace expertise</h3><p>Manage and expand across marketplaces from a single team.</p></div><div class="feat"><h3>Growth and profit focused</h3><p>Sustainable growth and better margins, not sales at any cost.</p></div><div class="feat"><h3>Dedicated account management</h3><p>A dedicated team monitoring and optimising your business.</p></div><div class="feat"><h3>India and international</h3><p>Amazon and Flipkart at home, Noon, Namshi and Trendyol abroad.</p></div></div>
   </div>
 </section>
@@ -110,7 +112,7 @@
 <section class="dark band" id="contact" aria-labelledby="c-h">
   <div class="wrap contact-grid">
     <div>
-      <h2 class="h-sec" id="c-h">Ready to grow your marketplace business?</h2>
+      <h2 class="h-sec" data-split id="c-h">Ready to grow your marketplace business?</h2>
       <p class="lede">Launching your first product or running an established account, tell us your marketplaces, challenges and goals and we’ll plan the next step.</p>
       <ul class="contact-list">
   <li><a href="https://wa.me/919643650586?text=Hi%20Digidox%20Digital%20Agency%2C%20I%20want%20to%20discuss%20my%20project." target="_blank" rel="noopener"><small>WhatsApp or call</small><b>+91 96436 50586</b></a></li>
@@ -161,7 +163,8 @@
           <li><a href="/shopify-development/">Shopify development</a></li>
           <li><a href="/performance-marketing/">Performance marketing</a></li>
           <li><a href="/ecommerce-marketplace-management/">Marketplace management</a></li>
-          <li><a href="/#services">All services</a></li>
+          <li><a href="/#ai-video">AI video creation</a></li>
+          <li><a href="/#seo">SEO</a></li>
         </ul>
       </div>
       <div>

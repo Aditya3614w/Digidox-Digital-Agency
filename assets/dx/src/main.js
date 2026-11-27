@@ -1,10 +1,11 @@
 // Digidox site runtime. Bundled to /assets/dx/dx.js with esbuild (see assets/dx/src/README.md).
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 import { initHeroScene } from './scene.js';
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, r = document) => r.querySelector(s);
@@ -97,6 +98,20 @@ if (!reduced) {
     gsap.from(lines, { yPercent: 110, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: 0.08, delay: 0.1 });
     gsap.from('.hero [data-after]', { opacity: 0, y: 16, duration: 0.9, ease: 'power3.out', delay: 0.55, stagger: 0.06 });
   }
+}
+
+/* ---------- section headings: words rise into place as they scroll in ---------- */
+if (!reduced) {
+  document.fonts.ready.then(() => {
+    $$('[data-split]').forEach((h) => {
+      const split = SplitText.create(h, { type: 'words', mask: 'words' });
+      gsap.from(split.words, {
+        yPercent: 105, duration: 0.9, ease: 'expo.out', stagger: 0.045,
+        scrollTrigger: { trigger: h, start: 'top 85%', once: true },
+      });
+    });
+    ScrollTrigger.refresh();
+  });
 }
 
 /* ---------- counters ---------- */
@@ -204,6 +219,67 @@ $$('[data-progress-line]').forEach((line) => {
   gsap.fromTo(line, { scaleY: 0 }, { scaleY: 1, ease: 'none',
     scrollTrigger: { trigger: line.parentElement, start: 'top 70%', end: 'bottom 60%', scrub: true } });
 });
+
+/* ---------- service visuals ---------- */
+const scrub = (trigger, start = 'top 85%', end = 'bottom 35%') => ({ trigger, start, end, scrub: 0.8 });
+if (!reduced) {
+  // Shopify: the storefront explodes into its layers.
+  $$('[data-layers]').forEach((v) => {
+    const layers = $$('.layer', v);
+    const tl = gsap.timeline({ scrollTrigger: scrub(v, 'top 80%', 'center 35%') });
+    tl.fromTo($('.iso', v), { rotationX: 0, rotationZ: 0, scale: 0.92 }, { rotationX: 56, rotationZ: -38, scale: 0.86, ease: 'none' }, 0);
+    layers.forEach((l, i) => tl.fromTo(l, { z: 0 }, { z: i * 58, ease: 'none' }, 0));
+  });
+  // Meta: ad creatives fan out from the phone.
+  $$('[data-feed]').forEach((v) => {
+    const cards = $$('.ad-card', v);
+    const tl = gsap.timeline({ scrollTrigger: scrub(v) });
+    cards.forEach((c, i) => {
+      const k = i - (cards.length - 1) / 2;
+      tl.fromTo(c, { x: 0, rotationY: 0, z: -40, rotationZ: 0 }, { x: k * 150, rotationY: k * -22, z: -Math.abs(k) * 90, rotationZ: k * 4, ease: 'none' }, 0);
+    });
+    tl.fromTo($$('.chip-float', v), { y: 40, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.15, ease: 'none' }, 0.1);
+  });
+  // Google: bars rise as you scroll.
+  $$('[data-bars]').forEach((v) => {
+    gsap.fromTo($$('.bar', v), { scaleY: 0.08 }, { scaleY: 1, ease: 'none', stagger: 0.08, scrollTrigger: scrub(v, 'top 85%', 'center 45%') });
+    gsap.fromTo($$('.serp-ad', v), { rotationX: -35, y: 30, opacity: 0 }, { rotationX: 0, y: 0, opacity: 1, stagger: 0.1, ease: 'none', scrollTrigger: scrub(v, 'top 90%', 'top 40%') });
+  });
+  // AI video: a ring of vertical videos spins with scroll (and drifts on its own).
+  $$('[data-ring]').forEach((v) => {
+    const ring = $('.ring', v);
+    const st = { r: 0 };
+    let drift = 0;
+    gsap.to(st, { r: -360, ease: 'none', scrollTrigger: { trigger: v, start: 'top bottom', end: 'bottom top', scrub: 1 } });
+    gsap.ticker.add((t, dt) => { drift -= dt * 0.006; ring.style.transform = `rotateX(-8deg) rotateY(${st.r + drift}deg)`; });
+  });
+  // Marketplaces: logos orbit the mark.
+  $$('[data-orbit]').forEach((v) => {
+    const orbit = $('.orbit', v);
+    const logos = $$('.orbit-item', v);
+    const st = { r: 0 };
+    let drift = 0;
+    gsap.to(st, { r: 300, ease: 'none', scrollTrigger: { trigger: v, start: 'top bottom', end: 'bottom top', scrub: 1 } });
+    gsap.ticker.add((t, dt) => {
+      drift += dt * 0.008;
+      const r = st.r + drift;
+      orbit.style.transform = `rotateX(64deg) rotateZ(${r}deg)`;
+      logos.forEach((l) => (l.style.transform = `rotateZ(${-r - (+l.dataset.a || 0)}deg) rotateX(-64deg)`));
+    });
+  });
+  // SEO: your store climbs the results.
+  $$('[data-rank]').forEach((v) => {
+    const rows = $$('.serp-row', v);
+    const me = $('.serp-row.me', v);
+    const idx = rows.indexOf(me);
+    const h = () => me.offsetHeight + 10;
+    const tl = gsap.timeline({ scrollTrigger: scrub(v, 'top 75%', 'center 40%') });
+    tl.fromTo(me, { y: 0 }, { y: () => -idx * h(), ease: 'power1.inOut' }, 0);
+    rows.slice(0, idx).forEach((r) => tl.fromTo(r, { y: 0, opacity: 1 }, { y: () => h(), opacity: 0.55, ease: 'power1.inOut' }, 0));
+    const pos = $('[data-rank-pos]', v);
+    tl.eventCallback('onUpdate', () => { if (pos) pos.textContent = String(Math.max(1, Math.round(idx + 1 - tl.progress() * idx))); });
+  });
+}
 
 /* ---------- portfolio filters ---------- */
 const filterBar = $('[data-filters]');

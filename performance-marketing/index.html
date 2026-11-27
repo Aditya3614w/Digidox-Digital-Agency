@@ -19,8 +19,8 @@
 <link rel="apple-touch-icon" href="/assets/fevicon.png">
 <link rel="preload" href="/assets/dx/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/dx/fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/dx/dx.css?v=20261127">
-<script defer src="/assets/dx/dx.js?v=20261127"></script>
+<link rel="stylesheet" href="/assets/dx/dx.css?v=20261127b">
+<script defer src="/assets/dx/dx.js?v=20261127b"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=GT-NN6NP559"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -102,8 +102,10 @@
           <button type="button" aria-expanded="false">Services <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></button>
           <div class="drop-panel">
             <a href="/shopify-development/">Shopify development<small>Custom stores, CRO, B2B and B2C builds</small></a>
-            <a href="/performance-marketing/" aria-current="page">Performance marketing<small>Meta and Google ads built around ROAS</small></a>
+            <a href="/performance-marketing/" aria-current="page">Performance marketing<small>Meta ads and Google ads built around ROAS</small></a>
             <a href="/ecommerce-marketplace-management/">Marketplace management<small>Amazon, Flipkart, Myntra, Noon and more</small></a>
+            <a href="/#ai-video">AI video creation<small>Product films and ad creatives</small></a>
+            <a href="/#seo">SEO<small>Technical and ecommerce SEO</small></a>
           </div>
         </li>
         <li><a href="/portfolio/">Our work</a></li>
@@ -115,6 +117,7 @@
   </div>
 </header>
 <main id="main"><section class="dark hero hero-sub" aria-labelledby="h1">
+  <canvas id="hero3d" class="hero-canvas" aria-hidden="true"></canvas>
   <div class="wrap hero-grid">
     <div>
       <span class="kicker" data-after>Performance marketing</span>
@@ -124,14 +127,13 @@
       <ul class="hero-proof" data-after><li>50Cr+ Meta spend managed</li><li>5× average ROAS</li><li>Meta and Google certified</li></ul>
     </div>
     <div class="hero-visual" aria-hidden="true">
-  <canvas id="hero3d"></canvas>
   <img class="fallback-mark" src="/assets/fevicon.png" alt="">
 </div>
   </div>
 </section>
 <section class="light band" aria-labelledby="ch-h">
   <div class="wrap">
-    <h2 class="h-sec" id="ch-h">Every channel that moves an ecommerce P&amp;L.</h2>
+    <h2 class="h-sec" data-split id="ch-h">Every channel that moves an ecommerce P&amp;L.</h2>
     <div class="feat-grid"><div class="feat"><h3>Meta Ads</h3><p>Prospecting, retargeting and catalog campaigns across Facebook and Instagram.</p><ul><li>Advantage+ and manual structures</li><li>Audience strategy</li><li>Dynamic product ads</li><li>Creative testing</li></ul></div><div class="feat"><h3>Google Ads</h3><p>Capture shoppers already searching for what you sell.</p><ul><li>Search and Shopping</li><li>Performance Max</li><li>YouTube</li><li>Merchant Center feeds</li></ul></div><div class="feat"><h3>Creative production</h3><p>Ads made for the platform they run on, planned alongside the media buying.</p><ul><li>Static and carousel ads</li><li>UGC-style video</li><li>AI video creation</li><li>Hooks and angle testing</li></ul></div><div class="feat"><h3>Tracking and attribution</h3><p>Platforms only optimise as well as the data you give them.</p><ul><li>Meta Pixel and Conversions API</li><li>Google Ads conversions</li><li>GA4 setup</li><li>UTM and reporting hygiene</li></ul></div><div class="feat"><h3>Landing pages and CRO</h3><p>Traffic only pays off if the page converts. Our Shopify team handles that side.</p><ul><li>Ad-matched landing pages</li><li>Product page CRO</li><li>Speed improvements</li><li>A/B tests</li></ul></div><div class="feat"><h3>Budget and ROAS management</h3><p>Daily pacing and weekly reviews against your margins, not vanity metrics.</p><ul><li>Target CPA and ROAS</li><li>Scaling rules</li><li>Weekly reporting</li><li>Monthly strategy reviews</li></ul></div></div>
   </div>
 </section>
@@ -139,7 +141,7 @@
 <section class="dark band" aria-labelledby="how-h">
   <div class="wrap split">
     <div>
-      <h2 class="h-sec" id="how-h">From audit to scale in five steps.</h2>
+      <h2 class="h-sec" data-split id="how-h">From audit to scale in five steps.</h2>
       <p class="lede">Every account goes through the same sequence, so nothing gets scaled before it’s measured properly.</p>
     </div>
     <div class="process"><span data-progress-line></span><div class="step"><span class="step-n">01</span><div><h3>Audit</h3><p>We review your ad accounts, tracking, store and margins to find where money is being lost.</p></div></div><div class="step"><span class="step-n">02</span><div><h3>Fix tracking</h3><p>Pixel, Conversions API, GA4 and conversion values set up so every platform learns from real sales.</p></div></div><div class="step"><span class="step-n">03</span><div><h3>Launch</h3><p>New campaign structures go live with fresh creative angles built around your best products.</p></div></div><div class="step"><span class="step-n">04</span><div><h3>Test and optimise</h3><p>Creatives, audiences and offers are tested continuously and budgets move to what works.</p></div></div><div class="step"><span class="step-n">05</span><div><h3>Scale</h3><p>Winning campaigns get more budget, new markets and new channels while ROAS holds.</p></div></div></div>
@@ -148,7 +150,7 @@
 
 <section class="band" aria-labelledby="faq-h">
   <div class="wrap split">
-    <div><h2 class="h-sec" id="faq-h">Questions about running ads with us.</h2></div>
+    <div><h2 class="h-sec" data-split id="faq-h">Questions about running ads with us.</h2></div>
     <div class="faq"><details><summary>Which platforms do you run ads on?</summary><p>Mainly Meta (Facebook and Instagram) and Google (Search, Shopping, Performance Max and YouTube). Marketplace ads on Amazon, Flipkart and others are handled by our marketplace team.</p></details><details><summary>Do you make the ad creatives too?</summary><p>Yes. We plan creative angles with the media plan and produce static, video and AI-generated video creatives, or brief your in-house team.</p></details><details><summary>What do you need from us to start?</summary><p>Admin access to your ad accounts, store and analytics, your margins and target CPA or ROAS, and any past performance data you have.</p></details><details><summary>Can you fix our tracking?</summary><p>Yes. We audit and set up Meta Pixel and Conversions API, Google Ads conversions and GA4 so the platforms optimise on real purchase data.</p></details></div>
   </div>
 </section>
@@ -156,7 +158,7 @@
 <section class="dark band" id="contact" aria-labelledby="c-h">
   <div class="wrap contact-grid">
     <div>
-      <h2 class="h-sec" id="c-h">Find out what your ad spend should be returning.</h2>
+      <h2 class="h-sec" data-split id="c-h">Find out what your ad spend should be returning.</h2>
       <p class="lede">Tell us your monthly spend and goals. We’ll review your accounts and show you where we’d start.</p>
       <ul class="contact-list">
   <li><a href="https://wa.me/919643650586?text=Hi%20Digidox%20Digital%20Agency%2C%20I%20want%20to%20discuss%20my%20project." target="_blank" rel="noopener"><small>WhatsApp or call</small><b>+91 96436 50586</b></a></li>
@@ -207,7 +209,8 @@
           <li><a href="/shopify-development/">Shopify development</a></li>
           <li><a href="/performance-marketing/">Performance marketing</a></li>
           <li><a href="/ecommerce-marketplace-management/">Marketplace management</a></li>
-          <li><a href="/#services">All services</a></li>
+          <li><a href="/#ai-video">AI video creation</a></li>
+          <li><a href="/#seo">SEO</a></li>
         </ul>
       </div>
       <div>
