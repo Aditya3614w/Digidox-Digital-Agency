@@ -459,9 +459,9 @@ a:hover .shot.shot-ready img { transform: translateY(calc(-1 * var(--pan, 0%)));
 .orbit-pos { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
 .orbit-item { position: absolute; width: 86px; height: 46px; margin: -23px 0 0 -43px; border-radius: 12px; background: #fff; border: 1px solid #dbe1e8; display: grid; place-items: center; padding: 8px 12px; box-shadow: 0 16px 26px -14px rgba(22,28,36,.45); transform-style: preserve-3d; }
 .orbit-item img { max-height: 26px; width: auto; object-fit: contain; }
-.orbit-core { position: absolute; z-index: 2; width: 110px; height: 110px; border-radius: 28px; background: var(--gunmetal); display: grid; place-items: center; box-shadow: 0 30px 60px -20px rgba(22,28,36,.7); }
-.orbit-core img { width: 66px; }
-@media (max-width: 520px) { .orbit-item { width: 66px; height: 36px; margin: -18px 0 0 -33px; } .orbit-item img { max-height: 18px; } }
+.orbit-core { position: absolute; z-index: 2; width: 84px; height: 84px; border-radius: 22px; background: var(--gunmetal); display: grid; place-items: center; box-shadow: 0 30px 60px -20px rgba(22,28,36,.7); }
+.orbit-core img { width: 50px; }
+@media (max-width: 520px) { .orbit-core { width: 66px; height: 66px; border-radius: 18px; } .orbit-core img { width: 40px; } .orbit-item { width: 66px; height: 36px; margin: -18px 0 0 -33px; } .orbit-item img { max-height: 18px; } }
 
 /* seo: rank climb */
 .viz-rank { place-items: stretch; height: auto; }
