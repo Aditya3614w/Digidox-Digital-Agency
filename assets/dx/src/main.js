@@ -419,11 +419,15 @@ if (reelVids.length) {
 if (!reduced) {
   mm.add('(min-width: 1024px) and (min-height: 680px)', () => {
     const panels = $$('.svc-stack .svc');
+    // A panel taller than the window pins by its bottom edge, so its buttons are always reachable.
+    const setTops = () => panels.forEach((p) => p.style.setProperty('--stick-top', Math.min(0, innerHeight - p.offsetHeight) + 'px'));
+    setTops();
+    ScrollTrigger.addEventListener('refreshInit', setTops);
     const tweens = panels.slice(0, -1).map((p, i) => gsap.timeline({
       scrollTrigger: { trigger: panels[i + 1], start: 'top bottom', end: 'top top', scrub: true },
     }).to($('.svc-grid', p), { scale: 0.88, yPercent: -5, rotationX: 6, transformPerspective: 1600, ease: 'none' }, 0)
       .to(p, { '--dim': 0.6, ease: 'none' }, 0));
-    return () => tweens.forEach((t) => t.scrollTrigger && t.scrollTrigger.kill());
+    return () => { ScrollTrigger.removeEventListener('refreshInit', setTops); panels.forEach((p) => p.style.removeProperty('--stick-top')); tweens.forEach((t) => t.scrollTrigger && t.scrollTrigger.kill()); };
   });
 }
 

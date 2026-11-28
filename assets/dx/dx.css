@@ -836,3 +836,9 @@ body.nav-open .site-header { backdrop-filter: none; -webkit-backdrop-filter: non
   .vw-col { gap: 10px; }
   .vw-col:nth-child(2) { margin-top: -50px; }
 }
+/* stacked panels: tall panels scroll fully into view before pinning; each holds before the next arrives */
+.svc-hold { height: 0; }
+@media (min-width: 1024px) and (min-height: 680px) {
+  .svc-stack .svc { top: var(--stick-top, 0px); height: auto; min-height: 100vh; padding-block: 6.5rem 4rem; }
+  .svc-hold { height: 45vh; }
+}
