@@ -702,3 +702,71 @@ body.nav-open .site-header { backdrop-filter: none; -webkit-backdrop-filter: non
   .foot-base { margin-top: 2.5rem; }
 }
 @media (max-width: 360px) { .work-grid { grid-template-columns: 1fr; } .ind-grid { grid-template-columns: 1fr; } }
+
+/* ===================== retro-young layer ===================== */
+:root { --peach: #ffb59a; --lilac: #c9b8ff; --mint: #9fe3cf; --butter: #ffe08a; --skyp: #a9ccff; --rose: #ffb3cf; --ink: #0d1117; }
+
+/* subtle film grain over dark sections */
+.dark { position: relative; }
+.grain::after { content: ""; position: fixed; inset: -50%; z-index: 60; pointer-events: none; opacity: .055; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); animation: grain 1.2s steps(6) infinite; }
+@keyframes grain { 0% { transform: translate(0,0) } 20% { transform: translate(-3%,2%) } 40% { transform: translate(2%,-3%) } 60% { transform: translate(-2%,-1%) } 80% { transform: translate(3%,3%) } 100% { transform: translate(0,0) } }
+
+/* hero floating UI cards */
+.hcards { position: absolute; inset: 0; pointer-events: none; }
+.hcard { position: absolute; will-change: transform; }
+.hc-in { display: flex; align-items: center; gap: .7rem; padding: .7rem .95rem; border-radius: 16px; background: rgba(255,255,255,.94); color: var(--ink); border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); font-size: .82rem; line-height: 1.2; white-space: nowrap; animation: bob 5s ease-in-out infinite; }
+.hc-in b { display: block; font-family: var(--f-display); font-size: .98rem; letter-spacing: -0.01em; }
+.hc-in small { display: block; color: #4d5866; font-size: .74rem; }
+.hc-ico { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; border: 2px solid var(--ink); }
+.hc-ico svg { width: 18px; height: 18px; }
+.hc-shop { background: var(--mint); }
+.hc-order { left: -6%; top: 10%; }
+.hc-order .hc-in { animation-delay: -1s; }
+.hc-roas { right: -4%; top: 4%; }
+.hc-roas .hc-in { flex-direction: column; align-items: flex-start; gap: .1rem; background: var(--butter); animation-delay: -2.2s; }
+.hc-roas b { font-size: 1.7rem; line-height: 1; }
+.hc-spark { width: 96px; height: 26px; color: var(--cobalt); margin-top: .25rem; }
+.hc-google { right: -10%; top: 54%; }
+.hc-google .hc-in { animation-delay: -3s; }
+.hc-rank { font-family: var(--f-display); font-weight: 700; font-size: 1.3rem; background: var(--skyp); border: 2px solid var(--ink); border-radius: 10px; padding: .15rem .45rem; }
+.hc-ad { left: -2%; bottom: 8%; }
+.hc-ad .hc-in { background: var(--lilac); animation-delay: -1.6s; }
+.hc-thumb { width: 30px; height: 44px; border-radius: 7px; border: 2px solid var(--ink); background: linear-gradient(160deg, #f3b48f, #c2557a); }
+.hc-badge { left: 44%; bottom: -2%; }
+.hc-badge .hc-in { background: var(--rose); font-family: var(--f-display); font-weight: 700; font-size: .9rem; border-radius: 999px; transform: rotate(-6deg); animation-delay: -.6s; }
+@keyframes bob { 0%, 100% { translate: 0 0 } 50% { translate: 0 -9px } }
+@media (max-width: 900px) {
+  .hc-in { font-size: .7rem; padding: .45rem .6rem; gap: .45rem; border-radius: 12px; box-shadow: 3px 3px 0 var(--ink); }
+  .hc-in b { font-size: .8rem; } .hc-in small { font-size: .62rem; }
+  .hc-ico { width: 24px; height: 24px; border-radius: 7px; } .hc-ico svg { width: 13px; height: 13px; }
+  .hc-roas b { font-size: 1.1rem; } .hc-spark { width: 60px; height: 16px; }
+  .hc-rank { font-size: .9rem; }
+  .hc-thumb { width: 20px; height: 30px; }
+  .hc-order { left: -28%; top: 6%; } .hc-roas { right: -26%; top: 0; } .hc-google { right: -32%; top: 62%; } .hc-ad { left: -30%; bottom: 4%; }
+  .hc-badge { display: none; }
+}
+
+/* service sticker cards */
+.svc-index { gap: 1rem; border: 0; perspective: 1400px; }
+.svc-index .stk, .svc-index .stk + .stk { position: relative; display: flex; flex-direction: column; gap: .9rem; padding: 1.25rem 1.15rem 1.1rem; border: 2px solid var(--ink); border-radius: 20px; color: var(--ink); text-decoration: none; box-shadow: 6px 6px 0 var(--ink); transition: transform .25s var(--ease), box-shadow .25s var(--ease); background: var(--c); min-height: 220px; }
+.svc-index .stk:hover { transform: translate(-3px, -3px) rotate(-1.2deg); box-shadow: 9px 9px 0 var(--ink); color: var(--ink); }
+.svc-index .stk:nth-child(even):hover { transform: translate(-3px, -3px) rotate(1.2deg); }
+.stk-shopify { --c: var(--mint); } .stk-meta { --c: var(--skyp); } .stk-google { --c: var(--butter); } .stk-video { --c: var(--rose); } .stk-market { --c: var(--peach); } .stk-seo { --c: var(--lilac); }
+.stk-top { display: flex; justify-content: space-between; align-items: center; }
+.svc-index .stk svg { width: 38px; height: 38px; color: var(--ink); }
+.svc-index .stk b { font-family: var(--f-display); font-size: 1.25rem; font-weight: 700; line-height: 1.05; color: var(--ink); display: block; }
+.svc-index .stk div span { display: block; color: rgba(13,17,23,.72); font-size: .85rem; margin-top: .3rem; }
+.stk-go { margin-top: auto; display: inline-flex !important; align-items: center; gap: .35rem; align-self: flex-start; font-weight: 600; font-size: .82rem; padding: .35rem .7rem; border-radius: 999px; background: var(--ink); color: #fff !important; }
+.stk-go svg { width: 14px !important; height: 14px !important; color: #fff !important; transition: transform .25s; }
+.stk:hover .stk-go svg { transform: translateX(3px); }
+@media (max-width: 1100px) { .svc-index .stk { min-height: 190px; } }
+@media (max-width: 760px) {
+  .svc-index { gap: .75rem; }
+  .svc-index .stk, .svc-index .stk + .stk, .svc-index .stk:nth-child(odd), .svc-index .stk:nth-child(4) { padding: 1rem .9rem .9rem; border: 2px solid var(--ink); border-radius: 16px; box-shadow: 4px 4px 0 var(--ink); background: var(--c); min-height: 0; gap: .6rem; }
+  .svc-index .stk svg { width: 28px; height: 28px; color: var(--ink); }
+  .svc-index .stk b { font-size: 1rem; }
+  .svc-index .stk div span { font-size: .75rem; }
+  .stk-go { font-size: .72rem; padding: .25rem .55rem; }
+}
+.reel-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+.reel span, .reel::before, .reel::after { z-index: 1; }

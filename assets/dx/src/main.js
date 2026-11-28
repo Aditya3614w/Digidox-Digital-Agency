@@ -318,6 +318,40 @@ if (!reduced) {
   });
 }
 
+/* ---------- hero UI cards: float with depth, follow the pointer, fly apart on scroll ---------- */
+const heroCards = $$('[data-hero-cards] .hcard');
+if (heroCards.length && !reduced) {
+  const state = heroCards.map((el) => {
+    const [fx, fy] = (el.dataset.fly || '0,0').split(',').map(Number);
+    return { el, d: +el.dataset.depth || 1, fx, fy, x: gsap.quickTo(el, 'x', { duration: 0.8, ease: 'power3' }), y: gsap.quickTo(el, 'y', { duration: 0.8, ease: 'power3' }) };
+  });
+  let px = 0, py = 0, prog = 0;
+  const apply = () => state.forEach((c) => {
+    c.x(px * 18 * c.d + c.fx * prog * 260);
+    c.y(py * 14 * c.d + c.fy * prog * 200);
+  });
+  addEventListener('pointermove', (e) => { px = e.clientX / innerWidth - 0.5; py = e.clientY / innerHeight - 0.5; apply(); }, { passive: true });
+  const hero = heroCards[0].closest('section');
+  ScrollTrigger.create({ trigger: hero, start: 'top top', end: 'bottom top', scrub: true, onUpdate: (st) => { prog = st.progress; apply(); } });
+  // Entrance: cards pop in one after another like notifications.
+  gsap.from(heroCards, { scale: 0.4, rotation: (i) => (i % 2 ? 12 : -12), autoAlpha: 0, duration: 0.9, ease: 'back.out(1.8)', stagger: 0.18, delay: 0.5 });
+}
+
+/* ---------- service sticker cards are dealt from a deck as you scroll ---------- */
+const stickers = $$('.svc-index .stk');
+if (stickers.length && !reduced) {
+  const grid = stickers[0].parentElement;
+  const tl = gsap.timeline({ scrollTrigger: { trigger: grid, start: 'top 92%', end: 'top 40%', scrub: 0.8 } });
+  stickers.forEach((card, i) => {
+    tl.fromTo(card, {
+      x: () => grid.offsetWidth / 2 - (card.offsetLeft + card.offsetWidth / 2),
+      y: () => 80 - card.offsetTop * 0.6,
+      rotation: (i % 2 ? 1 : -1) * (6 + i * 2),
+      rotationY: -25,
+    }, { x: 0, y: 0, rotation: 0, rotationY: 0, ease: 'power2.out' }, i * 0.06);
+  });
+}
+
 /* ---------- portfolio filters ---------- */
 const filterBar = $('[data-filters]');
 if (filterBar) {
