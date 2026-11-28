@@ -180,6 +180,7 @@ export function initHeroScene(canvas, { reduced = false } = {}) {
   composer.addPass(new OutputPass());
 
   // Rest pose found by rendering candidates side by side with the DDA logo.
+  let rateTarget = 1;
   const POSE = { x: -0.6, y: 0.85, z: 0.4, r: 0.45 };
   const debug = /[?&]markdebug/.test(location.search);
   let progress = 0;
@@ -219,6 +220,11 @@ export function initHeroScene(canvas, { reduced = false } = {}) {
   const clock = new Clock();
   function frame() {
     const t = debug ? 0 : clock.getElapsedTime();
+    if (bgVideo && !reduced) {
+      const r = bgVideo.playbackRate + (rateTarget - bgVideo.playbackRate) * 0.08;
+      bgVideo.playbackRate = Math.max(0.5, Math.min(3, r));
+      rateTarget += (1 - rateTarget) * 0.04;
+    }
     pointer.x += (pointer.tx - pointer.x) * 0.05;
     pointer.y += (pointer.ty - pointer.y) * 0.05;
     const p = progress;
@@ -248,5 +254,9 @@ export function initHeroScene(canvas, { reduced = false } = {}) {
   }
   anchor?.classList.add('webgl-ready');
   if (debug) window.__dxMark = { POSE, render: frame, pointer, mark };
-  return { setProgress(v) { progress = v; } };
+  return {
+    setProgress(v) { progress = v; },
+    // Hero video runs faster while the page is scrolling fast, then eases back.
+    setVelocity(v) { rateTarget = Math.min(3, 1 + Math.abs(v) / 1500); },
+  };
 }

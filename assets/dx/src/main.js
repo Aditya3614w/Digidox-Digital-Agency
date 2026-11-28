@@ -97,7 +97,7 @@ if (heroCanvas) {
       start: 'top top',
       end: 'bottom top',
       scrub: true,
-      onUpdate: (st) => scene.setProgress(st.progress),
+      onUpdate: (st) => { scene.setProgress(st.progress); scene.setVelocity(st.getVelocity()); },
     });
   }
 }
@@ -273,13 +273,55 @@ if (!reduced) {
     gsap.fromTo($$('.bar', v), { scaleY: 0.08 }, { scaleY: 1, ease: 'none', stagger: 0.08, scrollTrigger: scrub(v, 'top 85%', 'center 45%') });
     gsap.fromTo($$('.serp-ad', v), { rotationX: -80, y: 40, transformOrigin: '50% 0%' }, { rotationX: 0, y: 0, stagger: 0.12, ease: 'back.out(1.4)', scrollTrigger: scrub(v, 'top 90%', 'top 40%') });
   });
-  // AI video: a ring of vertical videos spins with scroll (and drifts on its own).
+  // AI video: a 3D ring of real videos. Tilts in, spins with scroll, the clip facing you comes forward and plays.
   $$('[data-ring]').forEach((v) => {
     const ring = $('.ring', v);
-    const st = { r: 0 };
-    let drift = 0;
-    gsap.to(st, { r: -360, ease: 'none', scrollTrigger: { trigger: v, start: 'top bottom', end: 'bottom top', scrub: 1 } });
-    gsap.ticker.add((t, dt) => { drift -= dt * 0.006; ring.style.transform = `rotateX(-8deg) rotateY(${st.r + drift}deg)`; });
+    const reels = $$('.reel', ring);
+    const n = reels.length;
+    const st = { r: 0, tilt: 55, lift: 160, scale: 0.7 };
+    let drift = 0, front = -1;
+    const radius = () => parseFloat(getComputedStyle(ring).getPropertyValue('--r')) || 300;
+    const render = () => {
+      const rot = st.r + drift;
+      ring.style.transform = `translateY(${st.lift}px) rotateX(${-8 + st.tilt}deg) rotateY(${rot}deg) scale(${st.scale})`;
+      const R = radius();
+      let best = 0, bestDot = -2;
+      reels.forEach((el, i) => {
+        const ang = ((i * 360) / n + rot) * Math.PI / 180;
+        const facing = Math.cos(ang);                     // 1 = facing the viewer
+        if (facing > bestDot) { bestDot = facing; best = i; }
+        const s = 0.82 + Math.max(0, facing) * 0.38;
+        el.style.transform = `rotateY(${(i * 360) / n}deg) translateZ(${R + Math.max(0, facing) * 60}px) scale(${s})`;
+        el.style.filter = `brightness(${0.45 + Math.max(0, facing) * 0.6})`;
+      });
+      if (best !== front) {
+        front = best;
+        reels.forEach((el, i) => {
+          const vid = el.querySelector('video');
+          el.classList.toggle('is-front', i === front);
+          if (vid) { if (i === front) vid.play().catch(() => {}); else vid.pause(); }
+        });
+      }
+    };
+    // Entrance: the ring rises and tilts up into view.
+    gsap.to(st, { tilt: 0, lift: 0, scale: 1, ease: 'power2.out', onUpdate: render,
+      scrollTrigger: { trigger: v, start: 'top 95%', end: 'top 35%', scrub: 0.8 } });
+    // Desktop: hold the section while the ring makes a full turn; mobile: spin as it passes.
+    mm.add('(min-width: 1024px)', () => {
+      const t = gsap.to(st, { r: -360, ease: 'none', onUpdate: render,
+        scrollTrigger: { trigger: v.closest('section'), start: 'center center', end: '+=140%', pin: true, scrub: 1 } });
+      return () => t.scrollTrigger && t.scrollTrigger.kill();
+    });
+    mm.add('(max-width: 1023px)', () => {
+      const t = gsap.to(st, { r: -360, ease: 'none', onUpdate: render,
+        scrollTrigger: { trigger: v, start: 'top bottom', end: 'bottom top', scrub: 1 } });
+      return () => t.scrollTrigger && t.scrollTrigger.kill();
+    });
+    gsap.ticker.add((t, dt) => { drift -= dt * 0.004; render(); });
+    // Each clip flips in on its own axis as the section arrives.
+    gsap.from(reels.map((el) => el.querySelector('video') || el), {
+      rotationY: 90, opacity: 0, stagger: 0.08, ease: 'power3.out',
+      scrollTrigger: { trigger: v, start: 'top 85%', end: 'top 40%', scrub: 0.6 } });
   });
   // Marketplaces: logos orbit the mark.
   $$('[data-orbit]').forEach((v) => {
@@ -363,7 +405,8 @@ if (!reduced) {
 }
 
 /* ---------- reel videos play only while on screen ---------- */
-const reelVids = $$('.reel-video');
+const reelVids = $$('video[data-autoplay]');
+if (reduced) $$('.reel-video').forEach((v) => { v.removeAttribute('autoplay'); v.pause(); });
 if (reelVids.length) {
   if (reduced) reelVids.forEach((v) => { v.removeAttribute('autoplay'); v.pause(); });
   else {
