@@ -63,8 +63,8 @@ function dotTexture() {
   const g = c.getContext('2d');
   const grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
   grd.addColorStop(0, 'rgba(255,255,255,1)');
-  grd.addColorStop(0.35, 'rgba(190,215,255,.55)');
-  grd.addColorStop(1, 'rgba(125,178,255,0)');
+  grd.addColorStop(0.35, 'rgba(164,219,250,.55)');
+  grd.addColorStop(1, 'rgba(73,184,245,0)');
   g.fillStyle = grd;
   g.fillRect(0, 0, 64, 64);
   return new CanvasTexture(c);
@@ -82,23 +82,23 @@ export function initHeroScene(canvas, { reduced = false } = {}) {
   renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 1.75));
   renderer.toneMapping = NoToneMapping;
   renderer.outputColorSpace = SRGBColorSpace;
-  renderer.setClearColor(0x161c24, 1);
+  renderer.setClearColor(0x123e8c, 1);
   const anchor = canvas.closest('section')?.querySelector('.hero-visual');
 
   const scene = new Scene();
-  scene.background = new Color(0x161c24);
+  scene.background = new Color(0x123e8c);
   const pmrem = new PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
 
   const camera = new PerspectiveCamera(30, 1, 0.1, 100);
   camera.position.set(0, 0, 10);
 
-  const key = new DirectionalLight(0xdbe8ff, 1.8);
+  const key = new DirectionalLight(0xffffff, 1.8);
   key.position.set(4, 5, 6);
-  const rim = new DirectionalLight(0x7db2ff, 4);
+  const rim = new DirectionalLight(0x49b8f5, 4);
   rim.position.set(-6, -1, -4);
   const glint = new PointLight(0xffffff, 6, 12);
-  scene.add(key, rim, glint, new AmbientLight(0x2a3a52, 0.8));
+  scene.add(key, rim, glint, new AmbientLight(0x123e8c, 0.8));
 
   // Dark arrowhead: the link line is x = -0.36 in its own plane; map it onto world X.
   const geoA = frameGeo(DARK, 0.4, 0.05, 4);
@@ -115,12 +115,12 @@ export function initHeroScene(canvas, { reduced = false } = {}) {
 
   // Materials matched to the logo: glossy gunmetal and satin sky blue.
   const steel = new MeshPhysicalMaterial({
-    color: 0x2a3e45, metalness: 0.7, roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.12, envMapIntensity: 1.0,
+    color: 0xffffff, metalness: 0.85, roughness: 0.24, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1.1,
   });
   const sky = new MeshPhysicalMaterial({
-    color: 0x5f9fee, metalness: 0.0, roughness: 0.36, clearcoat: 0.6, clearcoatRoughness: 0.25,
-    sheen: 0.5, sheenRoughness: 0.5, sheenColor: new Color(0xcfe2ff), envMapIntensity: 0.9,
-    emissive: new Color(0x1d4fb8), emissiveIntensity: 0.06,
+    color: 0x49b8f5, metalness: 0.0, roughness: 0.36, clearcoat: 0.6, clearcoatRoughness: 0.25,
+    sheen: 0.5, sheenRoughness: 0.5, sheenColor: new Color(0xffffff), envMapIntensity: 0.9,
+    emissive: new Color(0x123e8c), emissiveIntensity: 0.06,
   });
 
   const a = new Mesh(geoA, steel);
@@ -145,7 +145,7 @@ export function initHeroScene(canvas, { reduced = false } = {}) {
   const pGeo = new BufferGeometry();
   pGeo.setAttribute('position', new BufferAttribute(pos, 3));
   const dust = new Points(pGeo, new PointsMaterial({
-    map: dotTexture(), size: 0.09, transparent: true, opacity: 0.8, depthWrite: false, blending: AdditiveBlending, color: 0xa9cbff,
+    map: dotTexture(), size: 0.09, transparent: true, opacity: 0.8, depthWrite: false, blending: AdditiveBlending, color: 0xffffff,
   }));
   scene.add(dust);
 
