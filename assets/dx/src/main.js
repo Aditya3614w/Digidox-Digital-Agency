@@ -415,6 +415,61 @@ if (reelVids.length) {
   }
 }
 
+/* ---------- stacked service panels: the one underneath sinks back and dims as the next slides over ---------- */
+if (!reduced) {
+  mm.add('(min-width: 1024px) and (min-height: 680px)', () => {
+    const panels = $$('.svc-stack .svc');
+    const tweens = panels.slice(0, -1).map((p, i) => gsap.timeline({
+      scrollTrigger: { trigger: panels[i + 1], start: 'top bottom', end: 'top top', scrub: true },
+    }).to($('.svc-grid', p), { scale: 0.88, yPercent: -5, rotationX: 6, transformPerspective: 1600, ease: 'none' }, 0)
+      .to(p, { '--dim': 0.6, ease: 'none' }, 0));
+    return () => tweens.forEach((t) => t.scrollTrigger && t.scrollTrigger.kill());
+  });
+}
+
+/* ---------- Meta ads: phones fan out in 3D as the section arrives, and follow the pointer ---------- */
+$$('[data-phones]').forEach((v) => {
+  const stage = $('.ph-stage', v);
+  const [l, r, c] = ['.ph-l', '.ph-r', '.ph-c'].map((q) => $(q, v));
+  const small = innerWidth < 761;
+  const spread = small ? 95 : 165;
+  if (reduced) {
+    gsap.set(l, { x: -spread, rotationY: 26, z: -120, rotationZ: -5 });
+    gsap.set(r, { x: spread, rotationY: -26, z: -120, rotationZ: 5 });
+    return;
+  }
+  const tl = gsap.timeline({ scrollTrigger: { trigger: v, start: 'top 90%', end: 'center 45%', scrub: 0.8 } });
+  tl.fromTo(stage, { rotationX: 30, y: 80, scale: 0.85 }, { rotationX: 0, y: 0, scale: 1, ease: 'power2.out' }, 0)
+    .fromTo(l, { x: 0, rotationY: 0, z: -40, rotationZ: 0 }, { x: -spread, rotationY: 26, z: -120, rotationZ: -5, ease: 'power2.out' }, 0.1)
+    .fromTo(r, { x: 0, rotationY: 0, z: -40, rotationZ: 0 }, { x: spread, rotationY: -26, z: -120, rotationZ: 5, ease: 'power2.out' }, 0.1)
+    .fromTo(c, { z: 0 }, { z: 70, ease: 'power2.out' }, 0.1)
+    .fromTo($$('.ph-chip', v), { scale: 0, rotation: -12 }, { scale: 1, rotation: 0, stagger: 0.08, ease: 'back.out(2)' }, 0.35);
+  if (matchMedia('(pointer: fine)').matches) {
+    const rx = gsap.quickTo(stage, 'rotationY', { duration: 0.8, ease: 'power3' });
+    const ry = gsap.quickTo(stage, 'rotationX', { duration: 0.8, ease: 'power3' });
+    v.addEventListener('pointermove', (e) => {
+      const b = v.getBoundingClientRect();
+      rx(((e.clientX - b.left) / b.width - 0.5) * 22);
+      ry(-((e.clientY - b.top) / b.height - 0.5) * 14);
+    });
+    v.addEventListener('pointerleave', () => { rx(0); ry(0); });
+  }
+});
+
+/* ---------- AI video: a tilted 3D wall of clips; columns glide in opposite directions with scroll ---------- */
+$$('[data-wall]').forEach((v) => {
+  const plane = $('.vw-plane', v);
+  if (reduced) return;
+  gsap.fromTo(plane, { rotationX: 40, rotationY: -40, rotationZ: 14, scale: 0.8 },
+    { rotationX: 18, rotationY: -22, rotationZ: 8, scale: 1, ease: 'power2.out',
+      scrollTrigger: { trigger: v, start: 'top 95%', end: 'top 30%', scrub: 0.8 } });
+  $$('.vw-col', v).forEach((col) => {
+    const dir = +col.dataset.dir || 1;
+    gsap.fromTo(col, { yPercent: dir > 0 ? 0 : -22 }, { yPercent: dir > 0 ? -22 : 0, ease: 'none',
+      scrollTrigger: { trigger: v.closest('section'), start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
+  });
+});
+
 /* ---------- portfolio filters ---------- */
 const filterBar = $('[data-filters]');
 if (filterBar) {
@@ -478,4 +533,5 @@ $$('form[data-dx-form]').forEach((form) => {
 const y = $('#year');
 if (y) y.textContent = new Date().getFullYear();
 
-addEventListener('load', () => ScrollTrigger.refresh());
+ScrollTrigger.sort();
+addEventListener('load', () => { ScrollTrigger.sort(); ScrollTrigger.refresh(); });

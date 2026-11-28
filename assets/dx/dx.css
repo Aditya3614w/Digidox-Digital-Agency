@@ -791,3 +791,48 @@ body.nav-open .site-header { backdrop-filter: none; -webkit-backdrop-filter: non
 /* keep hero copy legible over the video backdrop */
 .hero::after { background: linear-gradient(90deg, rgba(18,62,140,.9) 0%, rgba(18,62,140,.6) 38%, rgba(18,62,140,0) 66%), radial-gradient(55% 65% at 72% 45%, rgba(73,184,245,.18), transparent 70%); mix-blend-mode: normal; }
 @media (max-width: 900px) { .hero::after { background: linear-gradient(180deg, rgba(18,62,140,0) 0%, rgba(18,62,140,0) 30%, rgba(18,62,140,.6) 44%, rgba(18,62,140,.92) 62%); } }
+
+/* ===================== stacked service panels (CSS sticky: robust, no JS pinning) ===================== */
+.svc-stack { position: relative; }
+.svc-stack .svc { --dim: 0; }
+.svc-stack .svc::after { content: ""; position: absolute; inset: 0; background: #123E8C; opacity: var(--dim); pointer-events: none; z-index: 5; }
+@media (min-width: 1024px) and (min-height: 680px) {
+  .svc-stack .svc { position: sticky; top: 0; min-height: 100vh; height: 100vh; display: grid; align-content: center; padding-block: 5.5rem 3rem; border-radius: 34px 34px 0 0; box-shadow: 0 -40px 80px -30px rgba(18,62,140,.55); }
+  .svc-stack .svc:first-child { border-radius: 0; box-shadow: none; }
+  .svc-stack .svc .svc-grid { transform-origin: 50% 30%; will-change: transform; }
+  .svc-stack .svc .viz { height: min(52vh, 500px); }
+}
+
+/* Meta ads: fan of real phones */
+.viz-phones { perspective: 1600px; }
+.ph-stage { position: relative; width: 220px; height: 440px; transform-style: preserve-3d; }
+.ph { position: absolute; inset: 0; border-radius: 34px; overflow: hidden; background: #123E8C; border: 7px solid #fff; box-shadow: 0 50px 90px -35px rgba(0,0,0,.65); transform-style: preserve-3d; }
+.ph video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ph::before { content: ""; position: absolute; top: 8px; left: 50%; width: 70px; height: 18px; translate: -50% 0; border-radius: 12px; background: #fff; z-index: 2; }
+.ph-ui { position: absolute; left: 12px; right: 12px; top: 34px; display: flex; align-items: center; gap: 8px; font-size: .72rem; font-weight: 600; color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.4); z-index: 2; }
+.ph-ui i { width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(135deg, #49B8F5, #123E8C); border: 2px solid #fff; }
+.ph-ui small { display: block; font-weight: 400; opacity: .85; font-size: .62rem; }
+.ph-cta { position: absolute; left: 12px; right: 12px; bottom: 14px; padding: .55rem .8rem; border-radius: 12px; background: #49B8F5; color: #123E8C; font-weight: 700; font-size: .78rem; z-index: 2; }
+.ph-chip { position: absolute; z-index: 6; padding: .6rem .95rem; border-radius: 14px; background: #fff; color: #123E8C; font-size: .82rem; box-shadow: 5px 5px 0 #49B8F5; white-space: nowrap; }
+.ph-chip b { font-family: var(--f-display); }
+.ph-chip.c1 { top: 8%; left: 0; } .ph-chip.c2 { top: 46%; right: -2%; } .ph-chip.c3 { bottom: 6%; left: 6%; }
+
+/* AI video: tilted 3D video wall */
+.viz-wall { perspective: 1400px; overflow: visible; }
+.vw-plane { display: grid; grid-template-columns: repeat(3, 150px); gap: 16px; height: 560px; transform: rotateX(18deg) rotateY(-22deg) rotateZ(8deg); transform-style: preserve-3d; mask-image: linear-gradient(180deg, transparent, #000 14%, #000 86%, transparent); -webkit-mask-image: linear-gradient(180deg, transparent, #000 14%, #000 86%, transparent); }
+.vw-col { display: flex; flex-direction: column; gap: 16px; will-change: transform; }
+.vw-col:nth-child(2) { margin-top: -90px; }
+.vw-tile { position: relative; aspect-ratio: 9 / 16; border-radius: 18px; overflow: hidden; border: 2px solid rgba(255,255,255,.7); box-shadow: 0 30px 50px -25px rgba(0,0,0,.7); background: #123E8C; flex: none; }
+.vw-tile video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vw-tile span { position: absolute; left: 10px; bottom: 10px; font-size: .72rem; font-weight: 700; color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.5); }
+
+@media (max-width: 760px) {
+  .ph-stage { width: 150px; height: 300px; }
+  .ph { border-width: 5px; border-radius: 24px; }
+  .ph-chip { font-size: .7rem; padding: .4rem .65rem; box-shadow: 3px 3px 0 #49B8F5; }
+  .viz-phones { height: 340px; }
+  .viz-wall { height: 320px; overflow: hidden; }
+  .vw-plane { grid-template-columns: repeat(3, 92px); gap: 10px; height: 380px; }
+  .vw-col { gap: 10px; }
+  .vw-col:nth-child(2) { margin-top: -50px; }
+}
