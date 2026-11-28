@@ -363,13 +363,53 @@ if (!reduced) {
 }
 
 /* ---------- reel videos play only while on screen ---------- */
-const reelVids = $$('.reel-video');
+const reelVids = $$('.reel-video, video[data-autoplay]');
 if (reelVids.length) {
   if (reduced) reelVids.forEach((v) => { v.removeAttribute('autoplay'); v.pause(); });
   else {
     const io = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause())), { rootMargin: '200px' });
     reelVids.forEach((v) => io.observe(v));
   }
+}
+
+/* ---------- service showcase: pinned, curved 3D horizontal scroll (same feel as the work rail) ---------- */
+const show = $('[data-showcase]');
+if (show && !reduced) {
+  mm.add('(min-width: 900px)', () => {
+    const track = $('.sc-track', show);
+    const cards = $$('.sc-card', show);
+    const bar = $('[data-sc-bar]', show);
+    const dist = () => track.scrollWidth - innerWidth + 80;
+    const bend = () => {
+      const cx = innerWidth / 2;
+      cards.forEach((c) => {
+        const r = c.getBoundingClientRect();
+        const d = Math.max(-1.6, Math.min(1.6, (r.left + r.width / 2 - cx) / cx));
+        c.style.transform = `translateZ(${-Math.abs(d) * 220}px) rotateY(${-d * 24}deg)`;
+        const ph = c.querySelector('.sc-phone'), fl = c.querySelector('.sc-float'), bd = c.querySelector('.sc-badge');
+        if (ph) ph.style.transform = `rotate(${4 - d * 6}deg) translateZ(40px) translateX(${d * -30}px)`;
+        if (fl) fl.style.translate = `${d * -80}px ${Math.abs(d) * 30}px`;
+        if (bd) bd.style.translate = `${d * 50}px 0`;
+      });
+    };
+    const tween = gsap.to(track, { x: () => -dist(), ease: 'none' });
+    const st = ScrollTrigger.create({
+      trigger: show, start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 0.6,
+      animation: tween, invalidateOnRefresh: true,
+      onUpdate: (self) => { bend(); if (bar) bar.style.transform = `scaleX(${self.progress})`; }, onRefresh: bend,
+    });
+    bend();
+    return () => { st.kill(); gsap.set(track, { x: 0 }); cards.forEach((c) => { c.style.transform = ''; }); };
+  });
+}
+
+/* ---------- ambient drift: glow orbs and art move at their own pace ---------- */
+if (!reduced) {
+  $$('[data-drift]').forEach((el) => {
+    const amt = parseFloat(el.dataset.drift) || 30;
+    gsap.fromTo(el, { yPercent: -amt / 2 }, { yPercent: amt / 2, ease: 'none',
+      scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
+  });
 }
 
 /* ---------- portfolio filters ---------- */
