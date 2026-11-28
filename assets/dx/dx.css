@@ -774,3 +774,20 @@ body.nav-open .site-header { backdrop-filter: none; -webkit-backdrop-filter: non
 .dark:not(.hero) { background: linear-gradient(160deg, #123E8C 0%, #123E8C 45%, color-mix(in srgb, #123E8C 72%, #49B8F5) 100%); }
 .svc-index .stk div span { color: rgba(18,62,140,.88); }
 .site-footer { border-top: 1px solid rgba(255,255,255,.18); }
+
+/* Higgsfield 3D sticker art */
+.svc-index { padding-top: 2.5rem; }
+.svc-index .stk { padding-top: 4.6rem !important; overflow: visible; }
+.stk-art { position: absolute; top: -2.6rem; right: -.6rem; width: 112px; height: 112px; object-fit: contain; filter: drop-shadow(0 14px 18px rgba(18,62,140,.35)); transition: transform .35s var(--ease); pointer-events: none; animation: bob 4.5s ease-in-out infinite; }
+.stk:nth-child(2) .stk-art { animation-delay: -1s; } .stk:nth-child(3) .stk-art { animation-delay: -2s; } .stk:nth-child(4) .stk-art { animation-delay: -3s; } .stk:nth-child(5) .stk-art { animation-delay: -.5s; } .stk:nth-child(6) .stk-art { animation-delay: -1.5s; }
+.stk:hover .stk-art { transform: scale(1.12) rotate(-8deg); }
+.svc-tag .svc-art { width: 48px; height: 48px; object-fit: contain; filter: drop-shadow(0 6px 8px rgba(18,62,140,.3)); }
+@media (max-width: 760px) {
+  .svc-index { padding-top: 1.75rem; row-gap: 2rem; }
+  .svc-index .stk { padding-top: 3.4rem !important; }
+  .stk-art { width: 84px; height: 84px; top: -1.9rem; right: -.35rem; }
+  .svc-tag .svc-art { width: 40px; height: 40px; }
+}
+/* keep hero copy legible over the video backdrop */
+.hero::after { background: linear-gradient(90deg, rgba(18,62,140,.9) 0%, rgba(18,62,140,.6) 38%, rgba(18,62,140,0) 66%), radial-gradient(55% 65% at 72% 45%, rgba(73,184,245,.18), transparent 70%); mix-blend-mode: normal; }
+@media (max-width: 900px) { .hero::after { background: linear-gradient(180deg, rgba(18,62,140,0) 0%, rgba(18,62,140,0) 30%, rgba(18,62,140,.6) 44%, rgba(18,62,140,.92) 62%); } }

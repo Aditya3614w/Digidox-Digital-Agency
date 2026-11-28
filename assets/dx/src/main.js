@@ -349,7 +349,27 @@ if (stickers.length && !reduced) {
       rotation: (i % 2 ? 1 : -1) * (6 + i * 2),
       rotationY: -25,
     }, { x: 0, y: 0, rotation: 0, rotationY: 0, ease: 'power2.out' }, i * 0.06);
+    const art = card.querySelector('.stk-art');
+    if (art) tl.fromTo(art, { scale: 0.2, rotation: -140, y: 40 }, { scale: 1, rotation: 0, y: 0, ease: 'back.out(1.6)' }, i * 0.06 + 0.15);
   });
+}
+
+/* ---------- service heading icons spin in as their section arrives ---------- */
+if (!reduced) {
+  $$('.svc-art').forEach((img) => {
+    gsap.fromTo(img, { rotation: -200, scale: 0.3 }, { rotation: 0, scale: 1, ease: 'back.out(1.7)',
+      scrollTrigger: { trigger: img, start: 'top 92%', end: 'top 60%', scrub: 0.6 } });
+  });
+}
+
+/* ---------- reel videos play only while on screen ---------- */
+const reelVids = $$('.reel-video');
+if (reelVids.length) {
+  if (reduced) reelVids.forEach((v) => { v.removeAttribute('autoplay'); v.pause(); });
+  else {
+    const io = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause())), { rootMargin: '200px' });
+    reelVids.forEach((v) => io.observe(v));
+  }
 }
 
 /* ---------- portfolio filters ---------- */

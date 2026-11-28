@@ -2,7 +2,7 @@
 import {
   NoToneMapping, AmbientLight, BufferAttribute, BufferGeometry, Clock, Color, DirectionalLight,
   ExtrudeGeometry, Group, Mesh, MeshPhysicalMaterial, PMREMGenerator, Path, PerspectiveCamera, PointLight,
-  Points, PointsMaterial, SRGBColorSpace, Scene, Shape, Vector2, WebGLRenderer, AdditiveBlending, CanvasTexture,
+  Points, PointsMaterial, SRGBColorSpace, Scene, Shape, Vector2, WebGLRenderer, AdditiveBlending, CanvasTexture, VideoTexture,
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
@@ -87,6 +87,30 @@ export function initHeroScene(canvas, { reduced = false } = {}) {
 
   const scene = new Scene();
   scene.background = new Color(0x123e8c);
+  // Higgsfield-generated loop as a moving backdrop (falls back to flat royal blue).
+  let bgVideo = null, bgTex = null;
+  const bgSrc = canvas.dataset.bgVideo;
+  if (bgSrc) {
+    bgVideo = document.createElement('video');
+    const webm = bgSrc.replace(/\.mp4$/, '.webm');
+    const probe = document.createElement('video');
+    const src = probe.canPlayType('video/webm; codecs="vp9"') ? webm : bgSrc;
+    Object.assign(bgVideo, { src, muted: true, loop: true, playsInline: true, preload: 'auto' });
+    bgVideo.setAttribute('muted', ''); bgVideo.setAttribute('playsinline', '');
+    bgVideo.addEventListener('loadeddata', () => {
+      bgTex = new VideoTexture(bgVideo);
+      bgTex.colorSpace = SRGBColorSpace;
+      scene.background = bgTex;
+      fitBg();
+    }, { once: true });
+    if (!reduced) bgVideo.play().catch(() => {}); else bgVideo.load();
+  }
+  function fitBg() {
+    if (!bgTex || !bgVideo.videoWidth) return;
+    const ca = canvas.clientWidth / Math.max(1, canvas.clientHeight), va = bgVideo.videoWidth / bgVideo.videoHeight;
+    if (ca > va) { bgTex.repeat.set(1, va / ca); bgTex.offset.set(0, (1 - va / ca) / 2); }
+    else { bgTex.repeat.set(ca / va, 1); bgTex.offset.set((1 - ca / va) / 2, 0); }
+  }
   const pmrem = new PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
 
@@ -180,6 +204,7 @@ export function initHeroScene(canvas, { reduced = false } = {}) {
       span = Math.max(ar.width, 1);
     }
     camera.setViewOffset(w, h, ox, oy, w, h);
+    fitBg();
     // Scale so the mark fills its spacer.
     camera.position.z = Math.max(8, Math.min(40, 9.6 * (h / span)));
     camera.updateProjectionMatrix();
@@ -189,7 +214,7 @@ export function initHeroScene(canvas, { reduced = false } = {}) {
   resize();
 
   let visible = true;
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0 }).observe(canvas);
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (bgVideo && !reduced) { if (visible) bgVideo.play().catch(() => {}); else bgVideo.pause(); } }, { threshold: 0 }).observe(canvas);
 
   const clock = new Clock();
   function frame() {
