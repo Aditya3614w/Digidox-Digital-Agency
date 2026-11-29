@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { initHeroScene } from './scene.js';
 import { initGlobe } from './globe.js';
+import { initDots } from './dots.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -110,6 +111,8 @@ if (globeCanvas) {
   const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); start(); } }, { rootMargin: '600px 0px' });
   io.observe(globeCanvas);
 }
+
+initDots({ gsap, ScrollTrigger, reduced });
 
 /* ---------- momentum: things lean with scroll speed ---------- */
 if (!reduced) {
