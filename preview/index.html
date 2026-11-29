@@ -155,9 +155,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
         <ul class="ticks"><li>3D and AR on Shopify product pages</li><li>Fewer returns, more confident buyers</li><li>Works on phones, no app needed</li></ul>
         <a class="btn" href="#contact">Add 3D to my products</a>
       </div>
-      <div class="stage light" data-tilt>
+      <div class="stage" data-tilt>
         <span class="tag">Live Sketchfab model</span>
-        <div class="load" style="color:#123E8C">Loading 3D model…</div>
+        <div class="load">Loading 3D model…</div>
         <iframe title="Handbag 3D model" allow="autoplay; fullscreen; xr-spatial-tracking" loading="lazy"
           src="https://sketchfab.com/models/88c682b2f1eb4e5c874a91838af01068/embed?autostart=1&autospin=0.25&preload=1&transparent=1&ui_theme=dark&ui_infos=0&ui_controls=0&ui_watermark=0&ui_stop=0&ui_inspector=0&ui_settings=0&ui_help=0&ui_vr=0&ui_fullscreen=0&ui_annotations=0"></iframe>
         <span class="hint">Drag to rotate</span>
@@ -293,7 +293,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   const key = new THREE.DirectionalLight(0x49B8F5, 2.2); key.position.set(4, 5, 6); scene.add(key);
 
   // scroll-driven state, written by GSAP ScrollTrigger timelines
-  const st = { lx: 3.7, ly: -0.2, ls: 0.85, rx: 0.35, ry: -0.5, burst: 0, pOp: 0, logoOp: 1 };
+  const st = { lx: 4.3, ly: -0.2, ls: 0.85, rx: 0.35, ry: -0.5, burst: 0, pOp: 0, logoOp: 1 };
   const mobile = matchMedia('(max-width: 760px)').matches;
   if (mobile) { st.lx = 0; st.ly = -1.6; st.ls = 0.7; }
   const tl = gsap.timeline({ scrollTrigger: { trigger: 'main', start: 'top top', end: 'bottom bottom', scrub: 1.2 } });
