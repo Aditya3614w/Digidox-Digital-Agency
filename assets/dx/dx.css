@@ -962,3 +962,10 @@ body.nav-open .site-header { backdrop-filter: none; -webkit-backdrop-filter: non
 .mk-plat .chips { margin: 1.4rem 0 0; }
 .mk-plat .viz-orbit { height: min(52vh, 480px); }
 @media (max-width: 560px) { .mk-index .stk { min-height: 0; } }
+
+/* ---------- Dotted world globe (home, results band) ---------- */
+.globe-row { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; margin-bottom: clamp(1.5rem, 4vw, 3rem); }
+.globe-copy .lede { margin-top: 1.2rem; }
+.globe-stage { position: relative; aspect-ratio: 1 / 1; max-height: 620px; width: 100%; margin-inline: auto; }
+.globe-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+@media (max-width: 860px) { .globe-row { grid-template-columns: 1fr; } .globe-stage { max-width: 520px; } }

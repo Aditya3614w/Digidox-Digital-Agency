@@ -3,6 +3,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { initHeroScene } from './scene.js';
+import { initGlobe } from './globe.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -100,6 +101,14 @@ if (heroCanvas) {
       onUpdate: (st) => { scene.setProgress(st.progress); scene.setVelocity(st.getVelocity()); },
     });
   }
+}
+
+/* ---------- dotted world globe ---------- */
+const globeCanvas = $('canvas[data-globe]');
+if (globeCanvas) {
+  const start = () => initGlobe(globeCanvas, { gsap, reduced }).then(() => ScrollTrigger.refresh());
+  const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); start(); } }, { rootMargin: '600px 0px' });
+  io.observe(globeCanvas);
 }
 
 /* ---------- momentum: things lean with scroll speed ---------- */
