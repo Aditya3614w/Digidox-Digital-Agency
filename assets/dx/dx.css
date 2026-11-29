@@ -874,3 +874,10 @@ body.nav-open .site-header { backdrop-filter: none; -webkit-backdrop-filter: non
   .contact-list b { font-size: 1.25rem; }
   .ticker-row { font-size: clamp(2.6rem, 5.5vw, 5.5rem); }
 }
+
+/* product photos in the Google and SEO mock-ups */
+.serp-ad img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 8px; margin-bottom: .5rem; background: #DDF1FD; }
+.serp-row { grid-template-columns: 48px 1fr; }
+.serp-row img { width: 48px; height: 48px; border-radius: 10px; object-fit: cover; background: #DDF1FD; }
+.serp-row.me img { box-shadow: 0 0 0 2px #49B8F5; }
+@media (max-width: 760px) { .serp-row { grid-template-columns: 38px 1fr; } .serp-row img { width: 38px; height: 38px; border-radius: 8px; } }
