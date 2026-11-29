@@ -317,7 +317,7 @@ a:hover .shot.shot-ready img { transform: translateY(calc(-1 * var(--pan, 0%)));
 /* footer */
 .site-footer { background: #123E8C; color: var(--muted-on-dark); padding: 5rem 0 2rem; font-size: var(--step--1); }
 .foot-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.2fr; gap: 2.5rem; }
-.site-footer h4 { font-family: var(--f-body); font-size: .9rem; font-weight: 600; color: var(--text-on-dark); letter-spacing: 0; margin-bottom: 1rem; }
+.site-footer h4, .site-footer h2.f-h { font-family: var(--f-body); font-size: .9rem; font-weight: 600; color: var(--text-on-dark); letter-spacing: 0; margin-bottom: 1rem; }
 .site-footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .55rem; }
 .site-footer a { text-decoration: none; }
 .site-footer a:hover { color: var(--sky); }
