@@ -474,6 +474,31 @@ $$('[data-wall]').forEach((v) => {
   });
 });
 
+/* ---------- Shopify: the storefront comes apart layer by layer as you scroll ---------- */
+$$('[data-explode]').forEach((sec) => {
+  const iso = $('.xpl-iso', sec);
+  const layers = $$('.xp', sec);
+  const labels = $$('.xl-label', sec);
+  const setActive = (p) => { const n = Math.min(labels.length - 1, Math.floor(p * labels.length)); labels.forEach((l, i) => l.classList.toggle('is-on', i <= n)); };
+  if (reduced) { labels.forEach((l) => l.classList.add('is-on')); return; }
+  const pinned = matchMedia('(min-width: 1024px) and (min-height: 680px)').matches;
+  const tl = gsap.timeline({ scrollTrigger: {
+    trigger: sec, start: pinned ? 'top top' : 'top 80%', end: pinned ? 'bottom bottom' : 'bottom 40%', scrub: 0.8,
+    onUpdate: (st) => setActive(st.progress) } });
+  tl.fromTo(iso, { rotationX: 0, rotationZ: 0, scale: 1 }, { rotationX: 50, rotationZ: -28, scale: 0.9, ease: 'power1.inOut', duration: 1 }, 0);
+  layers.forEach((l, i) => tl.fromTo(l, { z: 0 }, { z: i * 34, ease: 'power2.out', duration: 1 }, 0.15 + i * 0.05));
+  tl.to(iso, { rotationZ: -18, rotationX: 44, duration: 0.6, ease: 'sine.inOut' }, 1.1);
+  setActive(0);
+});
+
+/* ---------- Shopify: phone tilts up and notifications pop in ---------- */
+$$('[data-mobviz]').forEach((v) => {
+  if (reduced) return;
+  const tl = gsap.timeline({ scrollTrigger: { trigger: v, start: 'top 85%', end: 'center 45%', scrub: 0.8 } });
+  tl.fromTo($('.mv-phone', v), { rotationX: 35, rotationY: -25, y: 80, scale: 0.85 }, { rotationX: 0, rotationY: -8, y: 0, scale: 1, ease: 'power2.out' }, 0)
+    .fromTo($$('.mv-note', v), { scale: 0, rotation: (i) => (i % 2 ? 10 : -10), x: (i) => (i % 2 ? -60 : 60) }, { scale: 1, rotation: 0, x: 0, stagger: 0.15, ease: 'back.out(1.8)' }, 0.2);
+});
+
 /* ---------- portfolio filters ---------- */
 const filterBar = $('[data-filters]');
 if (filterBar) {
