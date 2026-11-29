@@ -469,7 +469,7 @@ $$('[data-wall]').forEach((v) => {
       scrollTrigger: { trigger: v, start: 'top 95%', end: 'top 30%', scrub: 0.8 } });
   $$('.vw-col', v).forEach((col) => {
     const dir = +col.dataset.dir || 1;
-    gsap.fromTo(col, { yPercent: dir > 0 ? 0 : -22 }, { yPercent: dir > 0 ? -22 : 0, ease: 'none',
+    gsap.fromTo(col, { yPercent: dir > 0 ? 9 : -9 }, { yPercent: dir > 0 ? -9 : 9, ease: 'none',
       scrollTrigger: { trigger: v.closest('section'), start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
   });
 });
