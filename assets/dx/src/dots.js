@@ -61,46 +61,6 @@ const sample = (draw, n, w = 260, h = 200) => {
   return out;
 };
 
-// several 2D drawings, each pushed to its own depth, sharing n points by weight
-const layers = (defs, n) => {
-  const tot = defs.reduce((a, d) => a + d.w, 0), out = new Float32Array(n * 3); let k = 0;
-  defs.forEach((d, li) => {
-    const m = li === defs.length - 1 ? n - k : Math.round(n * d.w / tot);
-    const pts = sample(d.draw, m);
-    for (let i = 0; i < m; i++) out.set([pts[i * 3] * (d.s || 1) + (d.x || 0), pts[i * 3 + 1] * (d.s || 1) + (d.y || 0), d.z + pts[i * 3 + 2] * 0.25], (k + i) * 3);
-    k += m;
-  });
-  return out;
-};
-const rr = (x, a, b, c, d, r) => { x.beginPath(); x.roundRect ? x.roundRect(a, b, c, d, r) : x.rect(a, b, c, d); };
-const softwareShapes = (n) => [
-  // internal software: a dashboard in three floating layers
-  layers([
-    { w: 3, z: -0.45, draw: (x) => { x.lineWidth = 5; rr(x, 20, 25, 220, 150, 12); x.stroke(); x.fillRect(20, 25, 220, 16); } },
-    { w: 3, z: 0, draw: (x) => { x.fillRect(32, 52, 40, 112); rr(x, 84, 52, 44, 30, 6); x.fill(); rr(x, 136, 52, 44, 30, 6); x.fill(); rr(x, 188, 52, 40, 30, 6); x.fill(); } },
-    { w: 3, z: 0.5, draw: (x) => { [26, 40, 32, 52, 46, 64].forEach((h, i) => x.fillRect(90 + i * 23, 160 - h, 13, h)); x.lineWidth = 5; x.beginPath(); x.moveTo(90, 120); x.lineTo(130, 104); x.lineTo(165, 112); x.lineTo(222, 86); x.stroke(); } },
-  ], n),
-  // public software: laptop with a phone in front
-  layers([
-    { w: 4, z: -0.2, draw: (x) => { x.lineWidth = 6; rr(x, 40, 30, 170, 105, 10); x.stroke(); x.fillRect(58, 48, 70, 10); x.fillRect(58, 66, 120, 6); x.fillRect(58, 80, 100, 6); rr(x, 58, 98, 54, 20, 8); x.fill(); x.beginPath(); x.moveTo(25, 150); x.lineTo(225, 150); x.lineTo(210, 138); x.lineTo(40, 138); x.closePath(); x.fill(); } },
-    { w: 2, z: 0.7, x: 1.35, y: -0.35, s: 0.7, draw: (x) => { x.lineWidth = 7; rr(x, 95, 20, 72, 150, 14); x.stroke(); x.fillRect(110, 44, 42, 34); x.fillRect(110, 88, 42, 7); x.fillRect(110, 101, 30, 7); rr(x, 110, 120, 42, 16, 8); x.fill(); } },
-  ], n),
-  // ERP: a core with six modules wired around it
-  (() => {
-    const out = new Float32Array(n * 3), mods = [];
-    for (let m = 0; m < 6; m++) { const a = m / 6 * Math.PI * 2; mods.push([Math.cos(a) * 2.5, Math.sin(a) * 1.75, Math.sin(m * 1.7) * 0.6]); }
-    for (let i = 0; i < n; i++) {
-      const r = Math.random(); let p;
-      if (r < 0.3) { const u = Math.random() * 2 - 1, t = Math.random() * Math.PI * 2, rad = 0.75; p = [Math.sqrt(1 - u * u) * Math.cos(t) * rad, u * rad, Math.sqrt(1 - u * u) * Math.sin(t) * rad]; }
-      else if (r < 0.72) { const c = mods[i % 6], f = () => (Math.random() < .5 ? -1 : 1) * 0.32, q = [ (Math.random() - .5) * .64, (Math.random() - .5) * .64, (Math.random() - .5) * .64 ]; q[i % 3] = f(); p = [c[0] + q[0], c[1] + q[1], c[2] + q[2]]; }
-      else if (r < 0.9) { const c = mods[i % 6], t = 0.25 + Math.random() * 0.7; p = [c[0] * t, c[1] * t, c[2] * t]; }
-      else { const a = mods[i % 6], b = mods[(i + 1) % 6], t = Math.random(); p = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
-      out.set(p, i * 3);
-    }
-    return out;
-  })(),
-];
-
 const DEMOS = {
   morph({ scene, cam, ptr, canvas, gsap, reduced }) {
     const N = innerWidth < 700 ? 3600 : 5200; cam.position.set(0, 0, 7.4);
@@ -114,9 +74,8 @@ const DEMOS = {
       sample(text('₹', 170), N),
       sample(text('5×', 150), N),
     ];
-    const soft = canvas.dataset.shapes === 'software';
-    let shapes = soft ? softwareShapes(N) : build();
-    if (!soft && document.fonts) document.fonts.ready.then(() => { shapes = build(); });
+    let shapes = build();
+    document.fonts && document.fonts.ready.then(() => { shapes = build(); });
     const chips = [...(canvas.closest('[data-dots-host]')?.querySelectorAll('[data-step]') || [])];
     const P = pts.geometry.attributes.position.array, from = new Float32Array(N * 3), to = new Float32Array(N * 3);
     const scatter = new Float32Array(N * 3).map(() => (Math.random() - .5) * 9);
@@ -132,14 +91,14 @@ const DEMOS = {
     };
     chips.forEach((c, i) => c.addEventListener('click', () => go(i)));
     from.set(scatter); go(0);
-    return { resize(asp) { pts.scale.setScalar(soft && asp < 1.15 ? 0.82 : 1); }, tick(t) {
+    return { tick(t) {
       const k = st.k, wob = (1 - Math.abs(k * 2 - 1)) * 1.4;
       for (let i = 0; i < N; i++) { const j = i * 3;
         P[j] = from[j] + (to[j] - from[j]) * k + Math.sin(t * 1.3 + i) * 0.012 + Math.sin(i * 12.9898) * 0.5 * wob;
         P[j + 1] = from[j + 1] + (to[j + 1] - from[j + 1]) * k + Math.cos(t * 1.1 + i) * 0.012 + Math.cos(i * 7.1) * 0.5 * wob;
         P[j + 2] = from[j + 2] + (to[j + 2] - from[j + 2]) * k + Math.sin(i * 3.3) * wob; }
       dirty(pts, 'position');
-      pts.rotation.y += ((ptr.inside ? ptr.x * 0.5 : Math.sin(t * .4) * (soft ? .35 : .18)) + st.spin - pts.rotation.y) * 0.06;
+      pts.rotation.y += ((ptr.inside ? ptr.x * 0.5 : Math.sin(t * .4) * .18) + st.spin - pts.rotation.y) * 0.06;
       pts.rotation.x += ((ptr.inside ? -ptr.y * 0.3 : 0) - pts.rotation.x) * 0.06;
     } };
   },
